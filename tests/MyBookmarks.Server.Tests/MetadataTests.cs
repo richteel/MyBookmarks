@@ -60,3 +60,17 @@ public sealed class MetadataTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }
+
+public sealed class UpdateCheckTests
+{
+    [Theory]
+    [InlineData("0.2.0", "0.1.0", true)]
+    [InlineData("0.1.0", "0.1.0", false)]
+    [InlineData("0.1.0", "0.2.0", false)]
+    [InlineData("1.0.0", "1.0.0-beta.2", true)]
+    [InlineData("1.0.0-beta.2", "1.0.0", false)]
+    [InlineData("1.0.0-beta.3", "1.0.0-beta.2", true)]
+    [InlineData("0.1.0", "0.0.0-dev", true)]
+    public void ComparesVersions(string candidate, string current, bool newer) =>
+        Assert.Equal(newer, MyBookmarks.Server.Updates.UpdateChecker.IsNewer(candidate, current));
+}

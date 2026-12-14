@@ -1,7 +1,7 @@
 import { decryptRecord, encryptRecord, newCollectionKey, unwrapCollectionKey, wrapCollectionKey, type UnlockedKeys } from "./crypto";
 import { uuidv7 } from "./ids";
 import type { Item, Payload, RecordType, RecordTypes } from "./model";
-import { isSharedWrap, unwrapSharedKey } from "./sharing";
+import { isSharedWrap, unwrapSharedKey, wrapForRecipient } from "./sharing";
 import type { LocalStore, OutboxEntry, StoredCollection, StoredRecord } from "./store";
 import type { RecordEnvelope, SyncApi } from "./syncApi";
 
@@ -102,6 +102,21 @@ export class Vault {
 
   collectionRole(collectionId: string): StoredCollection["role"] {
     return this.roles.get(collectionId) ?? "Owner";
+  }
+
+  /** Encrypts this tab's key for another account's public key, so they can open it. */
+  async shareKeyFor(collectionId: string, recipientPublicKey: Uint8Array): Promise<Uint8Array> {
+    const key = this.collectionKeys.get(collectionId);
+    if (!key) {
+      throw new Error("This tab isn't unlocked on this device.");
+    }
+    return wrapForRecipient(key, recipientPublicKey, collectionId);
+  }
+
+  /** True once the server knows about this tab (a new tab must sync before it can be shared). */
+  async isOnServer(collectionId: string): Promise<boolean> {
+    const collection = (await this.store.allCollections()).find((c) => c.id === collectionId);
+    return !!collection && !collection.pendingCreate;
   }
 
   subscribe(listener: () => void): () => void {
@@ -350,9 +365,11 @@ export class Vault {
       const result = await this.api.pull(cursors);
       const local = new Map((await this.store.allCollections()).map((c) => [c.id, c]));
       const seen = new Set<string>();
+      let collectionsChanged = false;
       for (const info of result.collections) {
         seen.add(info.id);
         const existing = local.get(info.id);
+        collectionsChanged ||= !existing || existing.role !== info.role;
         const stored: StoredCollection = { id: info.id, ownerId: info.ownerId, role: info.role, wrappedKey: info.wrappedKey, lastSeq: info.lastSeq };
         await this.store.putCollection(stored);
         if (!existing || !this.collectionKeys.has(info.id)) {
@@ -364,6 +381,9 @@ export class Vault {
         if (!seen.has(collection.id) && !collection.pendingCreate) {
           // Deleted on another device, or access was removed.
           await this.store.deleteCollection(collection.id);
+          this.collectionKeys.delete(collection.id);
+          this.roles.delete(collection.id);
+          collectionsChanged = true;
           delete cursors[collection.id];
           for (const k of [...this.items.keys()]) {
             if (k.startsWith(`${collection.id}/`)) {
@@ -391,7 +411,7 @@ export class Vault {
         more ||= change.hasMore;
       }
       await this.store.setCursors(cursors);
-      if (result.changes.some((c) => c.records.length > 0)) {
+      if (collectionsChanged || result.changes.some((c) => c.records.length > 0)) {
         this.changed();
       }
       if (!more) {
