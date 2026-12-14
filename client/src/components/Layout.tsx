@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
 import { SyncIndicator } from "../app/SyncIndicator";
 import { UpdateNotice } from "../app/UpdateNotice";
@@ -21,6 +22,9 @@ function Frame({ children }: { children: ComponentChildren }) {
   const { session, signOut } = useSession();
   const { route, path } = useLocation();
   const vault = useOptionalVaultState();
+  // On phones the links fold into a menu; it closes whenever the page changes.
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [path]);
 
   const onSignOut = async () => {
     vault?.lock();
@@ -35,9 +39,16 @@ function Frame({ children }: { children: ComponentChildren }) {
           <span class="brand-mark" aria-hidden="true">◆</span> MyBookmarks
         </a>
         {session.status === "signedIn" && (
-          <nav class="topnav" aria-label="Main">
+          <div class="topbar-end">
             {session.offline && <span class="badge" title="The server can't be reached. You're working from this device's copy.">Offline</span>}
             <SyncIndicator />
+            <button type="button" class="nav-toggle" aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>
+              <span aria-hidden="true">{menuOpen ? "✕" : "☰"}</span> Menu
+            </button>
+          </div>
+        )}
+        {session.status === "signedIn" && (
+          <nav id="main-nav" class={`topnav collapsible${menuOpen ? " open" : ""}`} aria-label="Main" onClick={(e) => (e.target as HTMLElement).closest("a, button") && setMenuOpen(false)}>
             <a href="/" aria-current={path === "/" ? "page" : undefined}>Bookmarks</a>
             <a href="/settings" aria-current={path.startsWith("/settings") ? "page" : undefined}>Settings</a>
             {session.me.isAdmin && (
