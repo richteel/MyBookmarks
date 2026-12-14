@@ -9,10 +9,14 @@ export default defineConfig({
     preact(),
     // The service worker keeps a copy of the app itself, so it opens even when the server can't be reached.
     VitePWA({
-      registerType: "autoUpdate",
-      injectRegister: "script",
+      // A new version waits until the user clicks Reload in the notice (src/app/UpdateNotice.tsx),
+      // which also registers the worker.
+      registerType: "prompt",
+      injectRegister: false,
       includeAssets: ["favicon.svg"],
       manifest: {
+        // A fixed app id, so browsers keep treating it as the same installed app if start_url changes.
+        id: "/",
         name: "MyBookmarks",
         short_name: "Bookmarks",
         description: "Encrypted bookmarks that sync across your devices.",
@@ -54,5 +58,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    alias: {
+      "virtual:pwa-register/preact": "/src/test/pwa-register-stub.ts",
+    },
   },
 });
