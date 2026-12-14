@@ -14,6 +14,7 @@ public static class RateLimits
     {
         var authPerMinute = configuration.GetValue("RateLimits:AuthPerMinute", 30);
         var apiPerMinute = configuration.GetValue("RateLimits:ApiPerMinute", 600);
+        var metadataPerMinute = configuration.GetValue("RateLimits:MetadataPerMinute", 60);
 
         services.AddRateLimiter(options =>
         {
@@ -26,6 +27,10 @@ public static class RateLimits
             options.AddPolicy(Api, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.User.GetUserId()?.ToString() ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = apiPerMinute, Window = TimeSpan.FromMinutes(1) }));
+
+            options.AddPolicy(Metadata.MetadataEndpoints.RateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.User.GetUserId()?.ToString() ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = metadataPerMinute, Window = TimeSpan.FromMinutes(1) }));
         });
     }
 }
