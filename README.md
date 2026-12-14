@@ -61,7 +61,7 @@ cd client; npm run lint; npm run typecheck; npm test; npm run build
 docker run -p 8080:8080 ghcr.io/richteel/mybookmarks:latest
 ```
 
-Images are published for each release. Self-hosting instructions will come with the first usable release.
+That is enough to look around on `http://localhost:8080`, but not to sign in: that needs a sign-in provider (see [docs/sign-in-setup.md](docs/sign-in-setup.md)). To put it on a server, follow [docs/deployment.md](docs/deployment.md). It covers Kubernetes with Ansible, Docker Compose with Caddy, and running without containers, and says which of those have been tested.
 
 ## Releases
 
