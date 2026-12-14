@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [preact()],
   build: {
     outDir: "../src/MyBookmarks.Server/wwwroot",
+    // The notes editor (TipTap + CodeMirror) is one large chunk, loaded only when a note is edited.
+    chunkSizeWarningLimit: 1100,
     emptyOutDir: true,
   },
   server: {

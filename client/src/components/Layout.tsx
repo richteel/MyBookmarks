@@ -1,12 +1,28 @@
 import type { ComponentChildren } from "preact";
 import { useLocation } from "preact-iso";
+import { SyncIndicator } from "../app/SyncIndicator";
+import { useOptionalVaultState, VaultProvider } from "../app/VaultContext";
 import { useSession } from "../session";
 
 export function Layout({ children }: { children: ComponentChildren }) {
+  const { session } = useSession();
+  if (session.status === "signedIn") {
+    return (
+      <VaultProvider key={session.me.id} me={session.me}>
+        <Frame>{children}</Frame>
+      </VaultProvider>
+    );
+  }
+  return <Frame>{children}</Frame>;
+}
+
+function Frame({ children }: { children: ComponentChildren }) {
   const { session, signOut } = useSession();
   const { route, path } = useLocation();
+  const vault = useOptionalVaultState();
 
   const onSignOut = async () => {
+    vault?.lock();
     await signOut();
     route("/signin");
   };
@@ -19,11 +35,17 @@ export function Layout({ children }: { children: ComponentChildren }) {
         </a>
         {session.status === "signedIn" && (
           <nav class="topnav" aria-label="Main">
+            {session.offline && <span class="badge" title="The server can't be reached. You're working from this device's copy.">Offline</span>}
+            <SyncIndicator />
             <a href="/" aria-current={path === "/" ? "page" : undefined}>Bookmarks</a>
+            <a href="/settings" aria-current={path.startsWith("/settings") ? "page" : undefined}>Settings</a>
             {session.me.isAdmin && (
               <a href="/admin" aria-current={path === "/admin" ? "page" : undefined}>Admin</a>
             )}
             <a href="/account" aria-current={path === "/account" ? "page" : undefined}>{session.me.displayName}</a>
+            {vault?.state.status === "unlocked" && (
+              <button type="button" class="link-button" onClick={vault.lock} title="Lock now. Your passphrase is needed to open it again.">Lock</button>
+            )}
             <button type="button" class="link-button" onClick={onSignOut}>Sign out</button>
           </nav>
         )}

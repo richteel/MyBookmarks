@@ -23,12 +23,15 @@ Each provider sends the browser back to a fixed path on your server after sign-i
 ## Google
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/) and create a project, for example "MyBookmarks".
-2. Open **APIs & Services → OAuth consent screen** (also shown as **Google Auth Platform**).
-   - App name: MyBookmarks. Support email: yours.
+2. Open **APIs & Services → OAuth consent screen**. In current consoles this opens **Google Auth Platform**; click **Get started** and fill in the short wizard:
+   - App name: MyBookmarks. User support email: yours.
    - Audience: **External**.
-   - Scopes: only the defaults, `openid`, `email` and `profile`. These basic scopes don't need Google's app verification.
-   - While the app is in **Testing**, only the Google accounts you add under **Test users** can sign in (up to 100). Add your own, your wife's, your mother's and the District accounts. Publishing to **Production** lets any Google account sign in; that's needed only if you open the service to the public.
-3. Open **Credentials → Create credentials → OAuth client ID**.
+   - Contact information: your email. Agree to the policy and click **Create**.
+
+   The wizard doesn't ask about scopes or test users. Both are set afterwards, from the **Google Auth Platform** menu on the left:
+   - **Data Access** (scopes): leave it as it is. You don't need to add any scopes. The app asks only for `openid`, `email` and `profile` when someone signs in, and those basic scopes don't need Google's app verification.
+   - **Audience → Test users → Add users**: while the app's publishing status is **Testing**, only the Google accounts listed here can sign in (up to 100). Add your own, your wife's, your mother's and the District accounts, then **Save**. **Publish app** (on the same page) would let any Google account sign in; that's needed only if you open the service to the public.
+3. Open **Clients → Create client** (older consoles: **APIs & Services → Credentials → Create credentials → OAuth client ID**).
    - Application type: **Web application**.
    - Authorized redirect URIs: add both Google URIs from the table above.
 4. Copy the **Client ID** and **Client secret**.

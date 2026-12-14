@@ -6,6 +6,7 @@ import { DevSignIn } from "./pages/DevSignIn";
 import { Home } from "./pages/Home";
 import { Invite } from "./pages/Invite";
 import { NotFound } from "./pages/NotFound";
+import { Settings } from "./pages/Settings";
 import { SignIn } from "./pages/SignIn";
 import { SessionProvider } from "./session";
 
@@ -21,6 +22,7 @@ const Protected = (Page: () => preact.JSX.Element | null, admin = false) =>
 const HomePage = Protected(Home);
 const AccountPage = Protected(Account);
 const AdminPage = Protected(Admin, true);
+const SettingsPage = Protected(Settings);
 
 export function App() {
   return (
@@ -35,6 +37,7 @@ export function App() {
             <Route path="/invite/:code" component={Invite} />
             <Route path="/account" component={AccountPage} />
             <Route path="/admin" component={AdminPage} />
+            <Route path="/settings" component={SettingsPage} />
             <Route default component={NotFound} />
           </Router>
         </Layout>
