@@ -29,6 +29,10 @@ _Drafted 2026-12-13. Companion to [design.md](design.md). Each phase ends with s
 | 8 | Bookmarklet and Chrome/Edge extension done (extension loads unpacked from `extension/`). **Firefox** not started. |
 | 9 | Done. |
 
+### UI polish to do (from first use, 2026-12-14)
+
+- Bookmarks that sit directly in a folder, between its subfolders (for example "Frigate NVR (SSL)" between "Cameras" and "Phones"), are easy to miss. Make them stand apart from the groups, such as by listing them before the subfolders under their own heading.
+
 ## Needed from you
 
 - **Before Phase 0:** confirm the GitHub repo name (`richteel/MyBookmarks`?) and that it can be made public now.
