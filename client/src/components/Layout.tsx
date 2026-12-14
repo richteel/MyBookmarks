@@ -31,7 +31,7 @@ function Frame({ children }: { children: ComponentChildren }) {
     <div class="shell">
       <header class="topbar">
         <a class="brand" href="/">
-          <span class="brand-mark" aria-hidden="true">◆</span> MyBookmarks
+          <span class="brand-mark" aria-hidden="true">â—†</span> MyBookmarks
         </a>
         {session.status === "signedIn" && (
           <nav class="topnav" aria-label="Main">
@@ -51,6 +51,9 @@ function Frame({ children }: { children: ComponentChildren }) {
         )}
       </header>
       <main class="content">{children}</main>
+      <footer class="footer small muted no-print">
+        <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/richteel/MyBookmarks" target="_blank" rel="noopener noreferrer">Source</a>
+      </footer>
     </div>
   );
 }
@@ -61,7 +64,7 @@ export function RequireSignIn({ children, admin = false }: { children: Component
   const { route, url } = useLocation();
 
   if (session.status === "loading") {
-    return <p class="muted">Loading…</p>;
+    return <p class="muted">Loadingâ€¦</p>;
   }
   if (session.status === "offline") {
     return <p class="notice">The server can't be reached. Check your connection and reload the page.</p>;

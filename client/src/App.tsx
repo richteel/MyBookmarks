@@ -6,7 +6,10 @@ import { DevSignIn } from "./pages/DevSignIn";
 import { Home } from "./pages/Home";
 import { Invite } from "./pages/Invite";
 import { NotFound } from "./pages/NotFound";
+import { Privacy, Terms } from "./pages/Legal";
 import { Settings } from "./pages/Settings";
+import { ExportPage } from "./transfer/ExportPage";
+import { ImportPage } from "./transfer/ImportPage";
 import { SignIn } from "./pages/SignIn";
 import { SessionProvider } from "./session";
 
@@ -23,6 +26,8 @@ const HomePage = Protected(Home);
 const AccountPage = Protected(Account);
 const AdminPage = Protected(Admin, true);
 const SettingsPage = Protected(Settings);
+const ImportRoute = Protected(ImportPage);
+const ExportRoute = Protected(ExportPage);
 
 export function App() {
   return (
@@ -38,6 +43,10 @@ export function App() {
             <Route path="/account" component={AccountPage} />
             <Route path="/admin" component={AdminPage} />
             <Route path="/settings" component={SettingsPage} />
+            <Route path="/privacy" component={Privacy} />
+            <Route path="/terms" component={Terms} />
+            <Route path="/import" component={ImportRoute} />
+            <Route path="/export" component={ExportRoute} />
             <Route default component={NotFound} />
           </Router>
         </Layout>
