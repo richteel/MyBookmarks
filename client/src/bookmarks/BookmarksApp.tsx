@@ -17,6 +17,7 @@ import {
   updatePlacement,
   type Node,
 } from "./library";
+import { ShareDialog } from "./ShareDialog";
 import { PlacementDialog } from "./PlacementDialog";
 import { SearchBox } from "./SearchBox";
 import { MoveDialog, NameDialog } from "./SmallDialogs";
@@ -34,6 +35,7 @@ type DialogState =
   | { kind: "newFolder"; parentId: string; collectionId: string }
   | { kind: "editFolder"; folder: Folder }
   | { kind: "move"; node: Node }
+  | { kind: "share"; tab: Tab }
   | null;
 
 function readViewSorts(): Record<string, SortMode | "saved"> {
@@ -328,6 +330,11 @@ export function BookmarksApp() {
               >
                 Fetch page details
               </button>
+              {tab && (
+                <button type="button" onClick={() => setDialog({ kind: "share", tab })}>
+                  {vault.collectionRole(tab.id) === "Owner" ? "Share this tab…" : "Shared with you…"}
+                </button>
+              )}
               <button type="button" onClick={() => window.print()}>Print this tab</button>
               <button type="button" onClick={() => setShowTrash(!showTrash)}>{showTrash ? "Close trash" : `Trash (${library.trash.length})`}</button>
               {canEditTab && tab && vault.collectionRole(tab.id) === "Owner" && (
@@ -406,6 +413,17 @@ export function BookmarksApp() {
             if (link?.data.url !== input.url) {
               void import("./metadata").then((m) => m.fetchDetailsFor(vault, p.collectionId, p.id)).catch(() => undefined);
             }
+          }}
+        />
+      )}
+      {dialog?.kind === "share" && (
+        <ShareDialog
+          tab={dialog.tab}
+          sensitiveCount={vault.all("placement").filter((p) => p.collectionId === dialog.tab.id && !p.deletedAt && p.data.sensitive).length}
+          onClose={() => setDialog(null)}
+          onLeft={() => {
+            setDialog(null);
+            say(`You left "${dialog.tab.data.title}".`);
           }}
         />
       )}
