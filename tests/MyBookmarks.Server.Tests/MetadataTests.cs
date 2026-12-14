@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.Sockets;
 using MyBookmarks.Server.Metadata;
 
 namespace MyBookmarks.Server.Tests;
@@ -43,11 +44,33 @@ public sealed class MetadataTests
         using var browser = await app.AdminAsync();
         var response = await browser.PostAsJsonAsync(new Uri("/api/metadata", UriKind.Relative), new MetadataRequest("http://127.0.0.1:80/"));
         var details = await TestApp.ReadAsync<PageDetails>(response);
-        Assert.Equal("dead", details.Status);
+        // Not checked, so not called broken: it may well work on the home network.
+        Assert.Equal("unknown", details.Status);
         Assert.Null(details.Title);
 
         var bad = await browser.PostAsJsonAsync(new Uri("/api/metadata", UriKind.Relative), new MetadataRequest("javascript:alert(1)"));
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, "dead")]
+    [InlineData(HttpStatusCode.Gone, "dead")]
+    [InlineData(HttpStatusCode.Forbidden, "unknown")]
+    [InlineData(HttpStatusCode.Unauthorized, "unknown")]
+    [InlineData(HttpStatusCode.TooManyRequests, "unknown")]
+    [InlineData(HttpStatusCode.InternalServerError, "unknown")]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "unknown")]
+    public void OnlyMissingPagesAreDead(HttpStatusCode status, string health) =>
+        Assert.Equal(health, MetadataFetcher.HealthFor(status));
+
+    [Fact]
+    public void OnlyMissingNamesAreDeadAmongErrors()
+    {
+        Assert.Equal("dead", MetadataFetcher.HealthFor(new HttpRequestException("x", new SocketException((int)SocketError.HostNotFound))));
+        Assert.Equal("dead", MetadataFetcher.HealthFor(new HttpRequestException(HttpRequestError.NameResolutionError, "x")));
+        Assert.Equal("unknown", MetadataFetcher.HealthFor(new HttpRequestException("x", new SocketException((int)SocketError.ConnectionRefused))));
+        Assert.Equal("unknown", MetadataFetcher.HealthFor(new TaskCanceledException("timed out")));
+        Assert.Equal("unknown", MetadataFetcher.HealthFor(new HttpRequestException(HttpRequestError.SecureConnectionError, "bad certificate")));
     }
 
     [Fact]

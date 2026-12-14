@@ -261,8 +261,10 @@ const FAQS: { q: string; a: ComponentChildren }[] = [
     q: "Why does a bookmark say “broken link?”",
     a: (
       <p>
-        The page didn't respond the last time its details were fetched. It may be down for a while, moved, or only reachable on
-        your home network. The bookmark itself is unchanged.
+        The last time its details were fetched, the site said the page doesn't exist (not found), or the web address no longer
+        exists. The page may have moved. Sites that turn away automated visitors, pages that were slow or down for a moment, and
+        addresses on your home network are not marked. The bookmark itself is unchanged. To check again, use ⋯ → Fetch page
+        details.
       </p>
     ),
   },
