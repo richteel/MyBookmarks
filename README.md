@@ -13,7 +13,7 @@ Bookmarks that stay in sync across every browser and machine, work offline, and 
 - Find bookmarks by describing them, using a small AI model that runs in your browser.
 - Share a tab with another account.
 
-See the [design](docs/design.md), the [database ERD](docs/database.md) and the [sign-in setup guide](docs/sign-in-setup.md).
+See the [design](docs/design.md), the [database ERD](docs/database.md), the [sign-in setup guide](docs/sign-in-setup.md) and [how the app works offline as a PWA](docs/pwa.md).
 
 ## Important: your passphrase
 
