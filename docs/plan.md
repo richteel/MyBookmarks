@@ -32,7 +32,7 @@ _Drafted 2026-12-13. Companion to [design.md](design.md). Each phase ends with s
 ### UI polish to do (from first use, 2026-12-14)
 
 - ~~A landing page for people who aren't signed in~~: done. Signed-out visitors at `/` see what MyBookmarks is and how to start; `/help` has how-to sections and FAQs, linked from the header, footer and sign-in page. Add to the help page as features change.
-- Bookmarks that sit directly in a folder, between its subfolders (for example "Frigate NVR (SSL)" between "Cameras" and "Phones"), are easy to miss. Make them stand apart from the groups, such as by listing them before the subfolders under their own heading.
+- ~~Bookmarks that sit directly in a folder, between its subfolders, are easy to miss~~: done. A folder's own bookmarks now show in one grid under its heading, before its subfolders.
 
 ## Needed from you
 
