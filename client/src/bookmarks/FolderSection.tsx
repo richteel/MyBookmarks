@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import type { Folder, Placement, SortMode } from "../vault/model";
 import { Card, type CardActions } from "./Card";
 import { useDrag, zoneFor } from "./dnd";
-import type { Library, Node } from "./library";
+import type { Library } from "./library";
 
 export interface FolderActions extends CardActions {
   editFolder: (folder: Folder) => void;
@@ -38,7 +38,7 @@ function useCollapsed(id: string): [boolean, () => void] {
   return [collapsed, toggle];
 }
 
-/** The items of a tab or folder: cards first in a grid, then sub-folders as sections. */
+/** The items of a tab or folder: its own bookmarks first in one grid, then sub-folders as sections. */
 export function Contents({
   library,
   parentId,
@@ -63,20 +63,10 @@ export function Contents({
   const target = drag.target;
   const dropInside = target?.parentId === parentId && target.targetId === null && target.zone === "inside";
 
-  // Runs of cards are laid out in a grid; folders break the grid.
-  const groups: (Node[] | Folder)[] = [];
-  for (const node of nodes) {
-    if (node.type === "folder") {
-      groups.push(node);
-    } else {
-      const last = groups.at(-1);
-      if (Array.isArray(last)) {
-        last.push(node);
-      } else {
-        groups.push([node]);
-      }
-    }
-  }
+  // This folder's own bookmarks sit together under its heading, so none get lost between sub-folders.
+  // Each group keeps its order; the saved order may interleave them (old imports do).
+  const cards = nodes.filter((n): n is Placement => n.type === "placement");
+  const folders = nodes.filter((n): n is Folder => n.type === "folder");
 
   return (
     <div
@@ -89,17 +79,16 @@ export function Contents({
       onDrop={drag.drop}
     >
       {nodes.length === 0 && <p class="empty muted small">{editing ? "Empty. Drag items here or add one." : "Nothing here yet."}</p>}
-      {groups.map((group) =>
-        Array.isArray(group) ? (
-          <div class="card-grid" key={group[0]!.id}>
-            {(group as Placement[]).map((p) => (
-              <Card key={p.id} placement={p} library={library} editing={editing} actions={actions} highlighted={highlight === p.id} />
-            ))}
-          </div>
-        ) : (
-          <FolderSection key={group.id} folder={group} library={library} editing={editing} actions={actions} highlight={highlight} viewSort={viewSort} />
-        ),
+      {cards.length > 0 && (
+        <div class="card-grid">
+          {cards.map((p) => (
+            <Card key={p.id} placement={p} library={library} editing={editing} actions={actions} highlighted={highlight === p.id} />
+          ))}
+        </div>
       )}
+      {folders.map((folder) => (
+        <FolderSection key={folder.id} folder={folder} library={library} editing={editing} actions={actions} highlight={highlight} viewSort={viewSort} />
+      ))}
     </div>
   );
 }
@@ -128,7 +117,14 @@ function FolderSection({ folder, library, editing, actions, highlight, viewSort 
             return;
           }
           const zone = zoneFor(e, e.currentTarget, true);
-          drag.over(e, zone === "inside" ? { collectionId: folder.collectionId, parentId: folder.id, targetId: folder.id, zone } : { collectionId: folder.collectionId, parentId: folder.data.parentId, targetId: folder.id, zone });
+          if (zone === "inside") {
+            drag.over(e, { collectionId: folder.collectionId, parentId: folder.id, targetId: folder.id, zone });
+          } else if (drag.dragging.type === "folder") {
+            drag.over(e, { collectionId: folder.collectionId, parentId: folder.data.parentId, targetId: folder.id, zone });
+          } else {
+            // Bookmarks are shown before the sub-folders, so next to a folder means the end of that list.
+            drag.over(e, { collectionId: folder.collectionId, parentId: folder.data.parentId, targetId: null, zone: "inside" });
+          }
         }}
         onDrop={drag.drop}
         onDragEnd={drag.end}
