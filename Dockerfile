@@ -9,7 +9,7 @@ COPY client/ ./
 RUN npm run build
 
 # 2. Publish the server with the browser app included.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS server
 ARG VERSION=0.0.0-dev
 WORKDIR /repo
 # .editorconfig marks the EF Core migrations as generated code, so the analyzers skip them.
