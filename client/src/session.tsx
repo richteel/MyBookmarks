@@ -6,7 +6,19 @@ export type SessionState =
   | { status: "loading" }
   | { status: "signedOut" }
   | { status: "offline" }
-  | { status: "signedIn"; me: Me };
+  | { status: "signedIn"; me: Me; offline?: boolean };
+
+const CACHE = "mybookmarks.me";
+
+/** The last signed-in account, so the app can open from the local copy when the server can't be reached. */
+function cachedMe(): Me | null {
+  try {
+    const raw = localStorage.getItem(CACHE);
+    return raw ? (JSON.parse(raw) as Me) : null;
+  } catch {
+    return null;
+  }
+}
 
 interface SessionContextValue {
   session: SessionState;
@@ -22,18 +34,23 @@ export function SessionProvider({ children }: { children: ComponentChildren }) {
 
   const reload = useCallback(async () => {
     try {
-      setSession({ status: "signedIn", me: await api.me() });
+      const me = await api.me();
+      localStorage.setItem(CACHE, JSON.stringify({ ...me, logins: [] }));
+      setSession({ status: "signedIn", me });
     } catch (error) {
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        localStorage.removeItem(CACHE);
         setSession({ status: "signedOut" });
       } else {
-        setSession({ status: "offline" });
+        const me = cachedMe();
+        setSession(me ? { status: "signedIn", me, offline: true } : { status: "offline" });
       }
     }
   }, []);
 
   const signOut = useCallback(async () => {
-    await api.logout();
+    localStorage.removeItem(CACHE);
+    await api.logout().catch(() => undefined);
     setSession({ status: "signedOut" });
   }, []);
 
