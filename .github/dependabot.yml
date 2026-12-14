@@ -3,9 +3,27 @@ updates:
   - package-ecosystem: nuget
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # These follow the .NET major version (11.x needs .NET 11). Stay on .NET 10 (LTS).
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: [version-update:semver-major]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: [version-update:semver-major]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: [version-update:semver-major]
+      - dependency-name: "Microsoft.Bcl.*"
+        update-types: [version-update:semver-major]
+      - dependency-name: "AspNet.Security.OAuth.*"
+        update-types: [version-update:semver-major]
+      - dependency-name: dotnet-ef
+        update-types: [version-update:semver-major]
   - package-ecosystem: npm
     directory: /client
     schedule: { interval: weekly }
+    ignore:
+      # typescript-eslint doesn't support TypeScript 7 yet. Remove this once it does.
+      - dependency-name: typescript
+        versions: [">=7"]
     groups:
       client-dev-dependencies:
         dependency-type: development
@@ -15,3 +33,9 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # The app targets .NET 10 (LTS). Moving to a new .NET major is a deliberate change, not a routine bump.
+      - dependency-name: dotnet/sdk
+        update-types: [version-update:semver-major]
+      - dependency-name: dotnet/aspnet
+        update-types: [version-update:semver-major]
