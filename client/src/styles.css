@@ -214,7 +214,8 @@ button:disabled {
   cursor: not-allowed;
 }
 
-button.primary {
+button.primary,
+.button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
@@ -1145,4 +1146,85 @@ a.bm-title:hover {
 
 .legal h2 {
   margin-top: 1.25rem;
+}
+
+/* Landing page for signed-out visitors */
+.landing {
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.hero {
+  text-align: center;
+  padding: 3rem 0 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+}
+
+.hero .lead {
+  font-size: 1.15rem;
+  max-width: 40rem;
+  margin: 0 auto 1.5rem;
+  color: var(--muted);
+}
+
+.hero .actions {
+  justify-content: center;
+}
+
+.feature-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.feature-grid h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.feature-grid p {
+  margin: 0;
+}
+
+.steps li + li {
+  margin-top: 0.5rem;
+}
+
+/* Help page */
+.help .toc ul {
+  columns: 2 16rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.help section {
+  scroll-margin-top: 1rem;
+}
+
+.help li + li {
+  margin-top: 0.35rem;
+}
+
+.faq {
+  border-top: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+
+.faq:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.faq p {
+  margin: 0.5rem 0 0;
 }

@@ -3,7 +3,9 @@ import { Layout, RequireSignIn } from "./components/Layout";
 import { Account } from "./pages/Account";
 import { Admin } from "./pages/Admin";
 import { DevSignIn } from "./pages/DevSignIn";
+import { Help } from "./pages/Help";
 import { Home } from "./pages/Home";
+import { Landing } from "./pages/Landing";
 import { Invite } from "./pages/Invite";
 import { NotFound } from "./pages/NotFound";
 import { Privacy, Terms } from "./pages/Legal";
@@ -13,7 +15,7 @@ import { DuplicatesPage } from "./bookmarks/DuplicatesPage";
 import { AddPage } from "./bookmarks/AddPage";
 import { ImportPage } from "./transfer/ImportPage";
 import { SignIn } from "./pages/SignIn";
-import { SessionProvider } from "./session";
+import { SessionProvider, useSession } from "./session";
 
 const Protected = (Page: () => preact.JSX.Element | null, admin = false) =>
   function ProtectedPage() {
@@ -24,7 +26,13 @@ const Protected = (Page: () => preact.JSX.Element | null, admin = false) =>
     );
   };
 
-const HomePage = Protected(Home);
+const ProtectedHome = Protected(Home);
+
+/** Signed-out visitors see what MyBookmarks is; everyone else gets their bookmarks. */
+function HomePage() {
+  const { session } = useSession();
+  return session.status === "signedOut" ? <Landing /> : <ProtectedHome />;
+}
 const AccountPage = Protected(Account);
 const AdminPage = Protected(Admin, true);
 const SettingsPage = Protected(Settings);
@@ -49,6 +57,7 @@ export function App() {
             <Route path="/settings" component={SettingsPage} />
             <Route path="/privacy" component={Privacy} />
             <Route path="/terms" component={Terms} />
+            <Route path="/help" component={Help} />
             <Route path="/import" component={ImportRoute} />
             <Route path="/export" component={ExportRoute} />
             <Route path="/duplicates" component={DuplicatesRoute} />
