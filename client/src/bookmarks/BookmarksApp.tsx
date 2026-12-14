@@ -315,6 +315,19 @@ export function BookmarksApp() {
               <a class="button" href="/import">Import</a>
               <a class="button" href="/export">Export</a>
               <a class="button" href="/duplicates">Find duplicates</a>
+              <button
+                type="button"
+                title="Fetch titles, descriptions, pictures and icons for bookmarks that don't have them. Sensitive bookmarks are skipped."
+                onClick={() => {
+                  say("Fetching page details in the background…");
+                  void import("./metadata")
+                    .then((m) => m.refreshAllDetails(vault, (done, total) => done % 10 === 0 && say(`Page details: ${done} of ${total}…`)))
+                    .then((n) => say(n ? `Fetched page details for ${n} links.` : "Every link already has page details."))
+                    .catch(fail);
+                }}
+              >
+                Fetch page details
+              </button>
               <button type="button" onClick={() => window.print()}>Print this tab</button>
               <button type="button" onClick={() => setShowTrash(!showTrash)}>{showTrash ? "Close trash" : `Trash (${library.trash.length})`}</button>
               {canEditTab && tab && vault.collectionRole(tab.id) === "Owner" && (
