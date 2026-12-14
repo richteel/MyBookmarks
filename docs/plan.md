@@ -22,7 +22,7 @@ _Drafted 2026-12-13. Companion to [design.md](design.md). Each phase ends with s
 | 0–1 | Done. |
 | 2 | Done, except **Windows Hello/passkey unlock** (not started). "Keep unlocked on this device" covers day-to-day use. |
 | 3 | Done, except **version history** of a bookmark (not started). |
-| 4 | **Installed 2026-12-14:** 0.1.3 runs at `https://bookmarks.richteel.name`. The Ansible role is in the rack repo (`richteel/Server-Network`); one playbook installs, or updates to the newest release after a backup (tested with 0.1.2 → 0.1.3). See `Documentation/Proxmox/mybookmarks-installation.md` there. General deployment guide for any server: [deployment.md](deployment.md). Releases up to `v0.1.3` are published. Backup-age alert and blackbox probe are still to do. The GitHub release update check is done (admin page). |
+| 4 | **Installed 2026-12-14:** 0.1.4 runs at `https://bookmarks.richteel.name`. The Ansible role is in the rack repo (`richteel/Server-Network`); one playbook installs, or updates to the newest release after a backup (tested with 0.1.2 → 0.1.3). See `Documentation/Proxmox/mybookmarks-installation.md` there. General deployment guide for any server: [deployment.md](deployment.md). Releases up to `v0.1.4` are published. Backup-age alert and blackbox probe are still to do. The GitHub release update check is done (admin page). |
 | 5 | Done. All 112 old export files parse. |
 | 6 | Done (duplicates page; "already saved" prompt, "N places", "Change all / Only this one" and tags were done in Phase 3). |
 | 7 | Done, except **describe-it semantic search**. Keyword search tolerates typos and ranks by relevance; sorting by last or most visited is available. |
