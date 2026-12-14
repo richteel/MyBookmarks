@@ -98,7 +98,7 @@ export function Card({ placement, library, editing, actions, highlighted }: { pl
             {placement.data.tags.map((t) => (
               <span key={t} class="pill tag">#{t}</span>
             ))}
-            {link?.data.health === "dead" && <span class="pill warn" title="This page didn't respond the last time it was checked.">broken link?</span>}
+            {link?.data.health === "dead" && <span class="pill warn" title="The site said this page doesn't exist (or its web address no longer exists) the last time it was checked.">broken link?</span>}
             {placement.data.note && (
               <button type="button" class="link-button more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
                 {expanded ? "Less" : "More"}
