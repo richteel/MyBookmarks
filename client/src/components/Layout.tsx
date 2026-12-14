@@ -59,7 +59,7 @@ function Frame({ children }: { children: ComponentChildren }) {
         )}
       </header>
       <UpdateNotice />
-      <main class="content">{children}</main>
+      <main class={`content${session.status === "signedIn" && path === "/" ? " wide" : ""}`}>{children}</main>
       <footer class="footer small muted no-print">
         <a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/richteel/MyBookmarks" target="_blank" rel="noopener noreferrer">Source</a>
       </footer>
