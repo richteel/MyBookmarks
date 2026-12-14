@@ -66,12 +66,13 @@ export function Card({ placement, library, editing, actions, highlighted }: { pl
         if (!drag.dragging) {
           return;
         }
-        drag.over(e, {
-          collectionId: placement.collectionId,
-          parentId: placement.data.parentId,
-          targetId: placement.id,
-          zone: zoneFor(e, e.currentTarget, false),
-        });
+        // Folders are shown after a folder's bookmarks, so a folder dropped on a card goes to the end of that list.
+        drag.over(
+          e,
+          drag.dragging.type === "folder"
+            ? { collectionId: placement.collectionId, parentId: placement.data.parentId, targetId: null, zone: "inside" }
+            : { collectionId: placement.collectionId, parentId: placement.data.parentId, targetId: placement.id, zone: zoneFor(e, e.currentTarget, false) },
+        );
       }}
       onDrop={drag.drop}
       onDragEnd={drag.end}
