@@ -95,13 +95,15 @@ flowchart LR
   - *Closed*: no new accounts.
   - *Invite-only*: an admin creates a one-time invite link.
   - *Open*: anyone can sign up.
-- Default: invite-only. The first account to sign in becomes the admin.
+- Default: invite-only. The first admin is named in configuration (`Auth:BootstrapAdmins`, for example `Google:you@gmail.com`), not "whoever signs in first", so nobody can claim a fresh server before you do. Setup steps: [sign-in-setup.md](sign-in-setup.md).
 - Provider requirements:
   - Facebook needs business verification.
   - Google needs a privacy policy and app verification before the general public can use it.
   - Apple needs a paid developer account, so it's left out for now.
 
 ## 5. Data model
+
+The server's tables are shown in the ERD in [database.md](database.md). The records below live **inside** the encrypted `SyncRecords.Data`.
 
 All content fields are encrypted in the browser. The server only sees the record envelope: `id`, `type`, `collectionId`, `version`, `updatedAt`, `deleted`, and the ciphertext.
 

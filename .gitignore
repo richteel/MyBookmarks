@@ -430,3 +430,11 @@ archive/*
 
 # Client build output (Vite writes it into the server's wwwroot)
 src/MyBookmarks.Server/wwwroot/
+
+# Local server data (SQLite database and cookie keys). Not "data": on Windows that would also match the Data/ source folder.
+src/MyBookmarks.Server/appdata/
+src/MyBookmarks.Server/appdata-dev/
+src/MyBookmarks.Server/data-dev/
+
+# TypeScript incremental build info
+*.tsbuildinfo

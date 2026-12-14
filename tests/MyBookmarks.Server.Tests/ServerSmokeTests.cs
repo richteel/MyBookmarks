@@ -1,11 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace MyBookmarks.Server.Tests;
 
-public sealed class ServerSmokeTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public sealed class ServerSmokeTests(TestApp factory) : IClassFixture<TestApp>
 {
     [Fact]
     public async Task HealthCheckReportsHealthy()
