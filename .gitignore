@@ -424,3 +424,9 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Archive folder with references to older projects
+archive/*
+
+# Client build output (Vite writes it into the server's wwwroot)
+src/MyBookmarks.Server/wwwroot/

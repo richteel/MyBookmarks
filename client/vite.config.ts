@@ -1,0 +1,22 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from "vite";
+import preact from "@preact/preset-vite";
+
+// The production build goes into the server's wwwroot so ASP.NET Core serves it.
+export default defineConfig({
+  plugins: [preact()],
+  build: {
+    outDir: "../src/MyBookmarks.Server/wwwroot",
+    emptyOutDir: true,
+  },
+  server: {
+    // During development, API calls go to the ASP.NET Core server.
+    proxy: {
+      "/api": "http://localhost:5120",
+      "/healthz": "http://localhost:5120",
+    },
+  },
+  test: {
+    environment: "jsdom",
+  },
+});

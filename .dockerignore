@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/node_modules/
+src/MyBookmarks.Server/wwwroot/
+archive/
+docs/
+tests/
+.git/
+.github/
+.vs/
+.vscode/
+*.md
