@@ -168,7 +168,12 @@ export function useVault(): Vault {
   }
   const vault = state.vault;
   const [, setVersion] = useState(vault.version);
-  useEffect(() => vault.subscribe(() => setVersion(vault.version)), [vault]);
+  useEffect(() => {
+    const unsubscribe = vault.subscribe(() => setVersion(vault.version));
+    // Catch a change that landed between the first render and subscribing.
+    setVersion(vault.version);
+    return unsubscribe;
+  }, [vault]);
   return vault;
 }
 

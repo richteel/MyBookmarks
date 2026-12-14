@@ -7,6 +7,7 @@ using MyBookmarks.Server.Admin;
 using MyBookmarks.Server.Auth;
 using MyBookmarks.Server.Data;
 using MyBookmarks.Server.Metadata;
+using MyBookmarks.Server.Sharing;
 using MyBookmarks.Server.Sync;
 using Prometheus;
 
@@ -91,6 +92,7 @@ app.MapAccountEndpoints();
 app.MapAdminEndpoints();
 app.MapSyncEndpoints();
 app.MapMetadataEndpoints();
+app.MapSharingEndpoints();
 
 if (app.Environment.IsDevelopment() && app.Configuration.GetValue("Auth:DevLogin", false))
 {
