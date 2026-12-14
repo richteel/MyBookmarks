@@ -1,3 +1,16 @@
+import type { ComponentChildren } from "preact";
+
+const PASSWORD_MANAGER_QUERY = encodeURIComponent("password manager");
+
+/** Opens in a new tab, and tells the other site nothing about this one. */
+function ExternalLink({ href, children }: { href: string; children: ComponentChildren }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      <strong>{children}</strong>
+    </a>
+  );
+}
+
 /** The lost-passphrase warning. It's shown at setup, in Settings, before changes and before exports. */
 export function Responsibility({ compact = false }: { compact?: boolean }) {
   return (
@@ -7,11 +20,23 @@ export function Responsibility({ compact = false }: { compact?: boolean }) {
         your passphrase and your recovery key, <strong>your bookmarks cannot be recovered by anyone, including us.</strong>
       </p>
       {!compact && (
-        <p>
-          Keeping them safe is your responsibility. Store them in a password manager such as <strong>eWallet</strong>,{" "}
-          <strong>KeePass / KeePassXC</strong>, <strong>Bitwarden</strong> or <strong>1Password</strong>, and keep the printed
-          recovery sheet somewhere safe.
-        </p>
+        <>
+          <p>
+            Keeping them safe is your responsibility. Store them in a password manager such as{" "}
+            <ExternalLink href="https://www.iliumsoft.com/ewallet/">eWallet</ExternalLink>,{" "}
+            <ExternalLink href="https://keepass.info/">KeePass</ExternalLink> /{" "}
+            <ExternalLink href="https://keepassxc.org/">KeePassXC</ExternalLink>,{" "}
+            <ExternalLink href="https://bitwarden.com/">Bitwarden</ExternalLink> or{" "}
+            <ExternalLink href="https://1password.com/">1Password</ExternalLink>, and keep the printed recovery sheet somewhere
+            safe.
+          </p>
+          <p>
+            Looking for another one? Search for password managers on{" "}
+            <ExternalLink href={`https://www.google.com/search?q=${PASSWORD_MANAGER_QUERY}`}>Google</ExternalLink>,{" "}
+            <ExternalLink href={`https://www.bing.com/search?q=${PASSWORD_MANAGER_QUERY}`}>Bing</ExternalLink> or{" "}
+            <ExternalLink href={`https://duckduckgo.com/?q=${PASSWORD_MANAGER_QUERY}`}>DuckDuckGo</ExternalLink>.
+          </p>
+        </>
       )}
     </div>
   );

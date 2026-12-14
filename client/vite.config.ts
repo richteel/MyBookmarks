@@ -43,11 +43,13 @@ export default defineConfig({
   },
   server: {
     // During development, API calls go to the ASP.NET Core server.
+    // changeOrigin: false keeps the browser's Host (localhost:5173), so the server builds sign-in
+    // return addresses such as http://localhost:5173/signin-google, the ones registered with each provider.
     proxy: {
-      "/api": "http://localhost:5120",
-      "/healthz": "http://localhost:5120",
+      "/api": { target: "http://localhost:5120", changeOrigin: false },
+      "/healthz": { target: "http://localhost:5120", changeOrigin: false },
       // Sign-in providers send the browser back to /signin-google, /signin-github and so on.
-      "^/signin-": "http://localhost:5120",
+      "^/signin-": { target: "http://localhost:5120", changeOrigin: false },
     },
   },
   test: {
