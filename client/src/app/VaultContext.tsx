@@ -4,6 +4,7 @@ import type { Me } from "../api";
 import type { UnlockedKeys } from "../vault/crypto";
 import { Vault, type SyncStatus } from "../vault/engine";
 import { LocalStore, type StoredKeys } from "../vault/store";
+import { requestPersistentStorage } from "../vault/persist";
 import { httpSyncApi } from "../vault/syncApi";
 import { loadKeys, tryDeviceUnlock } from "../vault/unlock";
 
@@ -67,6 +68,8 @@ export function VaultProvider({ me, children }: { me: Me; children: ComponentChi
     await vault.load();
     setState({ status: "unlocked", store, keys, vault, unlocked });
     void vault.sync();
+    // Keep the local copy (and anything not yet synced) from being cleared when space runs low.
+    void requestPersistentStorage();
   };
 
   useEffect(() => {
