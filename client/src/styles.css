@@ -1108,3 +1108,41 @@ a.bm-title:hover {
     box-shadow: none;
   }
 }
+
+.import-table td {
+  vertical-align: top;
+}
+
+.clip {
+  max-width: 40rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-preview {
+  white-space: pre-wrap;
+  background: var(--surface-2);
+  padding: 0.5rem;
+  border-radius: 6px;
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.footer {
+  text-align: center;
+  padding: 2rem 1rem 1.5rem;
+}
+
+.footer a {
+  color: var(--muted);
+}
+
+.legal {
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.legal h2 {
+  margin-top: 1.25rem;
+}

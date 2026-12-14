@@ -20,6 +20,19 @@ Each provider sends the browser back to a fixed path on your server after sign-i
 
 `5173` is the Vite development server, which forwards these paths to the .NET server. If you run only the .NET server, use `http://localhost:5120` instead.
 
+## Privacy policy and terms URLs
+
+Several providers ask for these. The app has both pages, reachable without signing in:
+
+| | URL |
+|---|---|
+| Privacy policy | `https://bookmarks.yourdomain.com/privacy` |
+| Terms of service | `https://bookmarks.yourdomain.com/terms` |
+| Data deletion instructions (Facebook) | `https://bookmarks.yourdomain.com/privacy` (the "Your choices" section) |
+| App home page | `https://bookmarks.yourdomain.com/` |
+
+They go live with the first deployment (Phase 4). You can enter them in the provider consoles now. Review the wording (`client/src/pages/Legal.tsx`) before opening the service to the public.
+
 ## Google
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/) and create a project, for example "MyBookmarks".
