@@ -13,7 +13,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "preact-iso": "^2.12.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
