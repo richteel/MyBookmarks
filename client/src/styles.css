@@ -868,6 +868,17 @@ a.bm-title:hover {
   margin: 0;
 }
 
+.update-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
 .toast {
   position: fixed;
   left: 50%;
