@@ -14,6 +14,8 @@ export default defineConfig({
     proxy: {
       "/api": "http://localhost:5120",
       "/healthz": "http://localhost:5120",
+      // Sign-in providers send the browser back to /signin-google, /signin-github and so on.
+      "^/signin-": "http://localhost:5120",
     },
   },
   test: {
