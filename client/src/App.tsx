@@ -9,6 +9,8 @@ import { NotFound } from "./pages/NotFound";
 import { Privacy, Terms } from "./pages/Legal";
 import { Settings } from "./pages/Settings";
 import { ExportPage } from "./transfer/ExportPage";
+import { DuplicatesPage } from "./bookmarks/DuplicatesPage";
+import { AddPage } from "./bookmarks/AddPage";
 import { ImportPage } from "./transfer/ImportPage";
 import { SignIn } from "./pages/SignIn";
 import { SessionProvider } from "./session";
@@ -28,6 +30,8 @@ const AdminPage = Protected(Admin, true);
 const SettingsPage = Protected(Settings);
 const ImportRoute = Protected(ImportPage);
 const ExportRoute = Protected(ExportPage);
+const DuplicatesRoute = Protected(DuplicatesPage);
+const AddRoute = Protected(AddPage);
 
 export function App() {
   return (
@@ -47,6 +51,8 @@ export function App() {
             <Route path="/terms" component={Terms} />
             <Route path="/import" component={ImportRoute} />
             <Route path="/export" component={ExportRoute} />
+            <Route path="/duplicates" component={DuplicatesRoute} />
+            <Route path="/add" component={AddRoute} />
             <Route default component={NotFound} />
           </Router>
         </Layout>
