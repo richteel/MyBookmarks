@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Version>0.0.0-dev</Version>
+    <Authors>Richard Teel</Authors>
+    <Copyright>Copyright (c) 2026 Richard Teel</Copyright>
+  </PropertyGroup>
+</Project>
