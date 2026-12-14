@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useLocation } from "preact-iso";
 import { SyncIndicator } from "../app/SyncIndicator";
+import { UpdateNotice } from "../app/UpdateNotice";
 import { useOptionalVaultState, VaultProvider } from "../app/VaultContext";
 import { useSession } from "../session";
 
@@ -57,6 +58,7 @@ function Frame({ children }: { children: ComponentChildren }) {
           </nav>
         )}
       </header>
+      <UpdateNotice />
       <main class="content">{children}</main>
       <footer class="footer small muted no-print">
         <a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/richteel/MyBookmarks" target="_blank" rel="noopener noreferrer">Source</a>
