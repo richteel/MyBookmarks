@@ -31,7 +31,7 @@ Your passphrase is the only key to your data. Nobody, including whoever runs the
 
 ## Development
 
-Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Node.js 24](https://nodejs.org/).
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Node.js 24 or later](https://nodejs.org/).
 
 ```powershell
 dotnet run --project src/MyBookmarks.Server
