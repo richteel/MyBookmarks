@@ -12,7 +12,8 @@ RUN npm run build
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server
 ARG VERSION=0.0.0-dev
 WORKDIR /repo
-COPY global.json Directory.Build.props ./
+# .editorconfig marks the EF Core migrations as generated code, so the analyzers skip them.
+COPY global.json Directory.Build.props .editorconfig ./
 COPY src/MyBookmarks.Server/MyBookmarks.Server.csproj src/MyBookmarks.Server/
 RUN dotnet restore src/MyBookmarks.Server/MyBookmarks.Server.csproj
 COPY src/ src/
