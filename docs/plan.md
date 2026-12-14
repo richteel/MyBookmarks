@@ -15,6 +15,20 @@ _Drafted 2026-12-13. Companion to [design.md](design.md). Each phase ends with s
 | 8. Capture | Bookmarklet, Chrome/Edge extension, then Firefox. | Save the page you're on in two clicks. |
 | 9. Sharing | Public/private key pairs, share a tab with View/Edit, sensitivity warnings, removing access. | Share a Toastmasters tab between the District 53 account and your personal one. |
 
+## Status (2026-12-14)
+
+| Phase | State |
+|---|---|
+| 0–1 | Done. |
+| 2 | Done, except **Windows Hello/passkey unlock** (not started). "Keep unlocked on this device" covers day-to-day use. |
+| 3 | Done, except **version history** of a bookmark (not started). |
+| 4 | **Drafted, not run.** The Ansible role is on the local branch `mybookmarks-role` in the rack repo; see `Documentation/Proxmox/mybookmarks-installation.md` there. No release is tagged yet. Backup-age alert and blackbox probe are still to do. The GitHub release update check is done (admin page). |
+| 5 | Done. All 112 old export files parse. |
+| 6 | Done (duplicates page; "already saved" prompt, "N places", "Change all / Only this one" and tags were done in Phase 3). |
+| 7 | Done, except **describe-it semantic search**. Keyword search tolerates typos and ranks by relevance; sorting by last or most visited is available. |
+| 8 | Bookmarklet and Chrome/Edge extension done (extension loads unpacked from `extension/`). **Firefox** not started. |
+| 9 | Done. |
+
 ## Needed from you
 
 - **Before Phase 0:** confirm the GitHub repo name (`richteel/MyBookmarks`?) and that it can be made public now.
