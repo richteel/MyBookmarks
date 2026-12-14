@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # 1. Build the browser app. Vite writes it to src/MyBookmarks.Server/wwwroot.
-FROM node:24-alpine AS client
+FROM node:26-alpine AS client
 WORKDIR /repo/client
 COPY client/package.json client/package-lock.json ./
 RUN npm ci
