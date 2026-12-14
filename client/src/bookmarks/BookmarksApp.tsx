@@ -60,6 +60,22 @@ export function BookmarksApp() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const tab = library.tabs.find((t) => t.id === currentTab) ?? library.tabs[0];
+  const [tabFilter, setTabFilter] = useState("");
+  const [tabsOpen, setTabsOpen] = useState(false);
+  const shownTabs = useMemo(() => {
+    const words = tabFilter.trim().toLowerCase();
+    return words ? library.tabs.filter((t) => t.data.title.toLowerCase().includes(words)) : library.tabs;
+  }, [library, tabFilter]);
+  /** Bookmarks in each tab, counting every folder inside it. */
+  const counts = useMemo(
+    () => new Map(library.tabs.map((t) => [t.id, library.descendants(t.id).filter((n) => n.type === "placement").length])),
+    [library],
+  );
+  const pickTab = (id: string) => {
+    setShowTrash(false);
+    setCurrentTab(id);
+    setTabsOpen(false);
+  };
   const viewSort = (tab && viewSorts[tab.id]) || "saved";
   const sortFor = useCallback((parentId: string) => (viewSort === "saved" ? library.sortOf(parentId) : viewSort), [viewSort, library]);
   const canEditTab = tab ? vault.canEdit(tab.id) : false;
@@ -263,17 +279,37 @@ export function BookmarksApp() {
 
   return (
     <DragContext.Provider value={drag}>
-      <div class={`bookmarks${editing ? " edit-mode" : ""}`}>
-        <nav class="tabbar" aria-label="Tabs">
-          {library.tabs.map((t) => (
+      <div class={`bookmarks-layout${editing ? " edit-mode" : ""}`}>
+        <aside class={`tab-sidebar${tabsOpen ? " open" : ""}`}>
+          <button type="button" class="tab-sidebar-toggle" aria-expanded={tabsOpen} onClick={() => setTabsOpen(!tabsOpen)}>
+            <span class="muted small">Tab</span> <strong>{showTrash ? "Trash" : tab?.data.title}</strong> <span aria-hidden="true">▾</span>
+          </button>
+          <div class="tab-sidebar-body">
+            {library.tabs.length > 8 && (
+              <input
+                type="search"
+                class="tab-filter"
+                placeholder="Filter tabs"
+                aria-label="Filter tabs"
+                value={tabFilter}
+                onInput={(e) => setTabFilter(e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && shownTabs[0]) {
+                    pickTab(shownTabs[0].id);
+                  } else if (e.key === "Escape") {
+                    setTabFilter("");
+                  }
+                }}
+              />
+            )}
+            <nav class="tab-list" aria-label="Tabs">
+          {shownTabs.map((t) => (
             <button
               type="button"
               key={t.id}
+              aria-current={t.id === tab?.id && !showTrash ? "page" : undefined}
               class={`tab${t.id === tab?.id && !showTrash ? " active" : ""}${target?.parentId === t.id && target.targetId === null && dragging?.data.parentId !== t.id ? " drop-inside" : ""}`}
-              onClick={() => {
-                setShowTrash(false);
-                setCurrentTab(t.id);
-              }}
+              onClick={() => pickTab(t.id)}
               onDblClick={() => editing && vault.canEdit(t.id) && setDialog({ kind: "editTab", tab: t })}
               onDragOver={(e) => {
                 if (dragging && t.id !== tab?.id) {
@@ -283,12 +319,23 @@ export function BookmarksApp() {
               onDrop={drag.drop}
               title={vault.collectionRole(t.id) === "Viewer" ? "Shared with you (view only)" : t.data.title}
             >
-              {t.data.title}
-              {vault.collectionRole(t.id) !== "Owner" && <span class="shared-mark" aria-label="shared"> ⇆</span>}
+              <span class="tab-name">
+                {t.data.title}
+                {vault.collectionRole(t.id) !== "Owner" && <span class="shared-mark" aria-label="shared"> ⇆</span>}
+              </span>
+              <span class="tab-count">
+                {counts.get(t.id) ?? 0}
+                <span class="visually-hidden"> bookmarks</span>
+              </span>
             </button>
           ))}
-          <button type="button" class="tab add" onClick={() => setDialog({ kind: "newTab" })} title="New tab" aria-label="New tab">＋</button>
-        </nav>
+              {shownTabs.length === 0 && <p class="small muted tab-none">No tab matches "{tabFilter}".</p>}
+            </nav>
+            <button type="button" class="tab add" onClick={() => setDialog({ kind: "newTab" })}>＋ New tab</button>
+          </div>
+        </aside>
+
+        <div class="bookmarks">
 
         <div class="toolbar-row">
           <SearchBox library={library} onPick={reveal} />
@@ -356,7 +403,7 @@ export function BookmarksApp() {
           </details>
         </div>
 
-        {editing && <p class="edit-hint small muted">Edit mode: drag items by their handle (⠿) or use ⇄ Move to…. Drop onto a folder's name to put it inside, or onto a tab above to move it there. Ctrl+Z undoes.</p>}
+        {editing && <p class="edit-hint small muted">Edit mode: drag items by their handle (⠿) or use ⇄ Move to…. Drop onto a folder's name to put it inside, or onto a tab in the list to move it there. Ctrl+Z undoes.</p>}
 
         {showTrash ? (
           <TrashView library={library} onRestore={(items: Item[]) => void restoreItems(library, items).then(() => say("Restored.")).catch(fail)} />
@@ -365,6 +412,7 @@ export function BookmarksApp() {
             <Contents library={library} parentId={tab.id} collectionId={tab.id} sort={sortFor(tab.id)} editing={editing} actions={actions} highlight={highlight} viewSort={viewSort} />
           )
         )}
+        </div>
       </div>
 
       {toast && (

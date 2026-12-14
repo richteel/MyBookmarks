@@ -459,20 +459,77 @@ label.check input {
   gap: 0.75rem;
 }
 
-.tabbar {
+.content.wide {
+  max-width: 84rem;
+}
+
+.bookmarks-layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* The tab list: a column on the left that stays in view while the bookmarks scroll. */
+.tab-sidebar {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 6rem);
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--line);
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tab-sidebar-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 0;
+  padding: 0.6rem;
+}
+
+.tab-sidebar-toggle {
+  display: none;
+}
+
+.tab-filter {
+  width: 100%;
+}
+
+.tab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
   border: 1px solid transparent;
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
+  border-radius: 8px;
   background: transparent;
   color: var(--muted);
-  padding: 0.5rem 0.9rem;
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+
+.tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-count {
+  flex: none;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .tab:hover {
@@ -481,15 +538,63 @@ label.check input {
 }
 
 .tab.active {
-  color: var(--ink);
-  background: var(--surface);
-  border-color: var(--line);
-  margin-bottom: -1px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   font-weight: 600;
 }
 
+.tab.active .tab-count {
+  color: inherit;
+}
+
 .tab.add {
-  font-weight: 600;
+  justify-content: flex-start;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 8px 8px;
+  margin-top: 0.2rem;
+  padding-top: 0.6rem;
+}
+
+.tab-none {
+  margin: 0.3rem 0.65rem;
+}
+
+/* Narrow screens: the list folds into a button that shows the current tab. */
+@media (max-width: 760px) {
+  .bookmarks-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .tab-sidebar {
+    position: static;
+    max-height: none;
+  }
+
+  .tab-sidebar-toggle {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0.65rem 0.8rem;
+    text-align: left;
+  }
+
+  .tab-sidebar-toggle strong {
+    flex: 1;
+  }
+
+  .tab-sidebar:not(.open) .tab-sidebar-body {
+    display: none;
+  }
+
+  .tab-sidebar.open .tab-sidebar-body {
+    border-top: 1px solid var(--line);
+    max-height: 60vh;
+  }
 }
 
 .toolbar-row {
@@ -1100,7 +1205,7 @@ a.bm-title:hover {
 }
 
 @media print {
-  .tabbar,
+  .tab-sidebar,
   .toolbar-row,
   .edit-hint,
   .toast,
