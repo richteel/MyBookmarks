@@ -4,11 +4,11 @@ This guide covers putting MyBookmarks on a server so it can be reached at an add
 
 ## What has been tested
 
-> **One path has been used for a real installation: A.** Last reviewed 2026-12-14 against release 0.1.2.
+> **One path has been used for a real installation: A.** Last reviewed 2026-12-14 against release 0.1.3.
 >
 > | Path | Status |
 > |---|---|
-> | **A. k3s (Kubernetes) with the Ansible role** | **Tested: fresh install.** Installed 0.1.2 at `https://bookmarks.yourdomain.com` on 2026-12-14. Checked: the pod runs, the Let's Encrypt certificate was issued, the health check, security headers and Google sign-in redirect work, a re-run reports no change, and a manual backup wrote the database and keys to the NAS. **Not tested yet:** updating to a newer release (with the backup before it) and restoring a backup. |
+> | **A. k3s (Kubernetes) with the Ansible role** | **Tested: fresh install and update.** Installed 0.1.2 at `https://bookmarks.yourdomain.com` on 2026-12-14. Checked: the pod runs, the Let's Encrypt certificate was issued, the health check, security headers and Google sign-in redirect work, a re-run reports no change, and a manual backup wrote the database and keys to the NAS. Updated to 0.1.3 the same day: the backup before the update ran, then the new version started. **Not tested yet:** restoring a backup. |
 > | B. Docker Compose with Caddy | **Not tested.** Written from the image's settings. |
 > | C. Without containers (.NET + systemd + nginx) | **Partly tested.** The published app was started in Production mode with its own data folder on Windows 11: the health check, pages, security headers, database and key folder all worked. The Linux service, nginx, HTTPS and sign-in steps have not been tested. |
 >
