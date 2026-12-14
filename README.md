@@ -13,7 +13,7 @@ Bookmarks that stay in sync across every browser and machine, work offline, and 
 - Find bookmarks by describing them, using a small AI model that runs in your browser.
 - Share a tab with another account.
 
-See the [design](docs/design.md) for details.
+See the [design](docs/design.md), the [database ERD](docs/database.md) and the [sign-in setup guide](docs/sign-in-setup.md).
 
 ## Important: your passphrase
 
@@ -43,7 +43,7 @@ In a second terminal:
 cd client; npm install; npm run dev
 ```
 
-Open the address Vite prints (usually http://localhost:5173). API calls are forwarded to the server on port 5120.
+Open the address Vite prints (usually http://localhost:5173). API calls are forwarded to the server on port 5120. With no sign-in providers configured, use **Dev sign-in** and the email `admin@example.com`, which is an admin in development.
 
 Run all checks before opening a pull request:
 

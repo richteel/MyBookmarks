@@ -17,3 +17,7 @@ dotnet_sort_system_directives_first = true
 
 [*.md]
 trim_trailing_whitespace = false
+
+# EF Core migrations are generated; don't apply style and analyzer rules to them.
+[**/Data/Migrations/*.cs]
+generated_code = true
