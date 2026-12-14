@@ -8,7 +8,8 @@ export interface PageDetails {
   /** data: URLs, already resized by the server. */
   image: string | null;
   favicon: string | null;
-  status: "ok" | "dead";
+  /** "dead" only for a missing page (404/410) or a web address that no longer exists. */
+  status: "ok" | "dead" | "unknown";
 }
 
 /** Shrinks a picture to a small WebP (or PNG for icons) in the browser, so stored data stays small. */
@@ -68,7 +69,7 @@ export async function fetchDetailsFor(vault: Vault, collectionId: string, placem
   await vault.save(collectionId, link.id, "link", data);
 }
 
-/** Refreshes page details for every non-sensitive link that has none yet (or is older than 30 days). */
+/** Refreshes page details for every non-sensitive link that has none yet, is older than 30 days, or was marked broken. */
 export async function refreshAllDetails(vault: Vault, onProgress?: (done: number, total: number) => void): Promise<number> {
   const stale = Date.now() - 30 * 24 * 60 * 60 * 1000;
   const placements = vault.all("placement").filter((p) => !p.data.sensitive && p.data.linkId);
@@ -84,7 +85,8 @@ export async function refreshAllDetails(vault: Vault, onProgress?: (done: number
       return false;
     }
     seen.add(key);
-    return !link.data.fetchedAt || Date.parse(link.data.fetchedAt) < stale;
+    // Links marked broken are checked again: older versions also called blocked or unreachable pages broken.
+    return !link.data.fetchedAt || Date.parse(link.data.fetchedAt) < stale || link.data.health === "dead";
   });
   let done = 0;
   for (const p of todo) {

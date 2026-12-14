@@ -75,10 +75,11 @@ public sealed partial class MetadataFetcher
         timeout.CancelAfter(TimeSpan.FromSeconds(12));
         var token = timeout.Token;
 
-        var page = await GetAsync(url, MaxHtmlBytes, accept: "text/html,application/xhtml+xml", token);
+        var failure = new Failure();
+        var page = await GetAsync(url, MaxHtmlBytes, accept: "text/html,application/xhtml+xml", token, failure);
         if (page is null)
         {
-            return new PageDetails(null, null, null, null, "dead");
+            return new PageDetails(null, null, null, null, failure.Health);
         }
 
         var (finalUrl, contentType, body) = page.Value;
@@ -143,7 +144,34 @@ public sealed partial class MetadataFetcher
         return body.Length == 0 ? null : $"data:{type};base64,{Convert.ToBase64String(body)}";
     }
 
-    private async Task<(Uri Url, string ContentType, byte[] Body)?> GetAsync(Uri url, int maxBytes, string accept, CancellationToken token)
+    /// <summary>Why a fetch gave nothing: "dead" only when the page is really gone, otherwise "unknown".</summary>
+    private sealed class Failure
+    {
+        public string Health { get; set; } = "unknown";
+    }
+
+    /// <summary>
+    /// Only a page the site says is gone (404, 410) counts as dead. Sites often refuse automated visitors
+    /// (401, 403, 429) or fail for a moment (5xx) while the page works fine in a browser.
+    /// </summary>
+    public static string HealthFor(HttpStatusCode status) =>
+        status is HttpStatusCode.NotFound or HttpStatusCode.Gone ? "dead" : "unknown";
+
+    /// <summary>A web address whose name no longer exists is dead; timeouts, refused connections and certificate errors are not.</summary>
+    public static string HealthFor(Exception error)
+    {
+        for (var e = error; e is not null; e = e.InnerException)
+        {
+            if (e is SocketException { SocketErrorCode: SocketError.HostNotFound } || e is HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError })
+            {
+                return "dead";
+            }
+        }
+
+        return "unknown";
+    }
+
+    private async Task<(Uri Url, string ContentType, byte[] Body)?> GetAsync(Uri url, int maxBytes, string accept, CancellationToken token, Failure? failure = null)
     {
         var client = _clients.CreateClient(HttpClientName);
         var current = url;
@@ -168,6 +196,7 @@ public sealed partial class MetadataFetcher
 
                 if (!response.IsSuccessStatusCode)
                 {
+                    failure?.Health = HealthFor(response.StatusCode);
                     return null;
                 }
 
@@ -200,6 +229,7 @@ public sealed partial class MetadataFetcher
             }
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException or SocketException)
             {
+                failure?.Health = HealthFor(e);
                 return null;
             }
         }
