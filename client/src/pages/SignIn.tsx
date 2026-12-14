@@ -39,6 +39,9 @@ export function SignIn() {
           )}
         </>
       )}
+      <p class="muted small">
+        New here? <a href="/">See what MyBookmarks is</a> or read <a href="/help">Help and FAQs</a>.
+      </p>
     </section>
   );
 }

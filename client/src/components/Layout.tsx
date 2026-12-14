@@ -42,6 +42,7 @@ function Frame({ children }: { children: ComponentChildren }) {
             {session.me.isAdmin && (
               <a href="/admin" aria-current={path === "/admin" ? "page" : undefined}>Admin</a>
             )}
+            <a href="/help" aria-current={path === "/help" ? "page" : undefined}>Help</a>
             <a href="/account" aria-current={path === "/account" ? "page" : undefined}>{session.me.displayName}</a>
             {vault?.state.status === "unlocked" && (
               <button type="button" class="link-button" onClick={vault.lock} title="Lock now. Your passphrase is needed to open it again.">Lock</button>
@@ -49,10 +50,16 @@ function Frame({ children }: { children: ComponentChildren }) {
             <button type="button" class="link-button" onClick={onSignOut}>Sign out</button>
           </nav>
         )}
+        {session.status === "signedOut" && (
+          <nav class="topnav" aria-label="Main">
+            <a href="/help" aria-current={path === "/help" ? "page" : undefined}>Help</a>
+            {!path.startsWith("/signin") && <a href="/signin">Sign in</a>}
+          </nav>
+        )}
       </header>
       <main class="content">{children}</main>
       <footer class="footer small muted no-print">
-        <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/richteel/MyBookmarks" target="_blank" rel="noopener noreferrer">Source</a>
+        <a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/richteel/MyBookmarks" target="_blank" rel="noopener noreferrer">Source</a>
       </footer>
     </div>
   );
