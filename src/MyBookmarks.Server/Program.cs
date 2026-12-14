@@ -68,7 +68,11 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSecurityHeaders();
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = StaticFileCaching.ContentTypes,
+    OnPrepareResponse = StaticFileCaching.Apply,
+});
 app.UseHttpMetrics();
 app.UseAuthentication();
 app.UseApiRequestHeaderCheck();
@@ -96,7 +100,7 @@ if (metricsPort is { } port)
 
 // Unknown /api paths are errors; everything else is a page of the browser app.
 app.MapFallback("/api/{**path}", () => Results.NotFound());
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", new StaticFileOptions { OnPrepareResponse = StaticFileCaching.Apply });
 
 await app.RunAsync();
 
