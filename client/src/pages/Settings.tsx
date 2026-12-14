@@ -1,0 +1,178 @@
+import { useEffect, useState } from "preact/hooks";
+import { RecoveryKeyPanel } from "../app/RecoveryKeyPanel";
+import { passphraseHint, Responsibility } from "../app/Responsibility";
+import { AUTO_LOCK_KEY, autoLockMinutes, useVaultState } from "../app/VaultContext";
+import { VaultGate } from "../app/VaultGate";
+import { useSession } from "../session";
+import { changePassphrase, replaceRecoveryKey, WrongKeyError } from "../vault/crypto";
+import { LocalStore } from "../vault/store";
+import { httpSyncApi } from "../vault/syncApi";
+import { bundleOf, deviceUnlockExpiry, forgetDevice, saveBundle, unlockPassphrase } from "../vault/unlock";
+
+const LOCK_CHOICES = [5, 15, 30, 60, 240, 0];
+
+export function Settings() {
+  return (
+    <VaultGate>
+      <SecuritySettings />
+    </VaultGate>
+  );
+}
+
+function SecuritySettings() {
+  const { state, refreshKeys, lock } = useVaultState();
+  const { session, signOut } = useSession();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [recoveryKey, setRecoveryKey] = useState<string | null>(null);
+  const [remembered, setRemembered] = useState<number | null>(null);
+  const [lockMinutes, setLockMinutes] = useState(autoLockMinutes());
+
+  useEffect(() => {
+    if (state.status === "unlocked") {
+      void deviceUnlockExpiry(state.store).then(setRemembered);
+    }
+  }, [state]);
+
+  if (state.status !== "unlocked") {
+    return null;
+  }
+  const account = session.status === "signedIn" ? (session.me.email ?? session.me.displayName) : "";
+
+  const change = async (event: Event) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await unlockPassphrase(state.store, state.keys, current);
+      const bundle = await changePassphrase(bundleOf(state.keys), state.unlocked, next);
+      await saveBundle(state.store, httpSyncApi, state.keys, bundle);
+      await forgetDevice(state.store);
+      setRemembered(null);
+      await refreshKeys();
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+      setMessage({ ok: true, text: "Passphrase changed. Use the new one from now on, on every device. Update your password manager." });
+    } catch (e) {
+      setMessage({ ok: false, text: e instanceof WrongKeyError ? "Your current passphrase isn't correct." : e instanceof Error ? e.message : String(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const newRecovery = async () => {
+    if (!confirmDialog("Create a new recovery key? Your old recovery key will stop working.")) {
+      return;
+    }
+    try {
+      const result = await replaceRecoveryKey(bundleOf(state.keys), state.unlocked);
+      await saveBundle(state.store, httpSyncApi, state.keys, result.bundle);
+      await refreshKeys();
+      setRecoveryKey(result.recoveryKey);
+    } catch (e) {
+      setMessage({ ok: false, text: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
+  const eraseDevice = async () => {
+    if (!confirmDialog("Remove the copy of your bookmarks stored in this browser and sign out? Changes that haven't synced yet will be lost. Your bookmarks stay on the server.")) {
+      return;
+    }
+    const userId = state.vault.userId;
+    lock();
+    await LocalStore.erase(userId);
+    await signOut();
+    location.href = "/signin";
+  };
+
+  const hint = passphraseHint(next);
+
+  return (
+    <div class="stack-lg">
+      <h1>Settings</h1>
+      <section class="card stack">
+        <h2>Security</h2>
+        <Responsibility />
+      </section>
+
+      <section class="card stack">
+        <h2>Change passphrase</h2>
+        <form class="stack" onSubmit={change}>
+          <label>
+            Current passphrase
+            <input type="password" autoComplete="current-password" value={current} onInput={(e) => setCurrent(e.currentTarget.value)} />
+          </label>
+          <label>
+            New passphrase
+            <input type="password" autoComplete="new-password" value={next} onInput={(e) => setNext(e.currentTarget.value)} />
+          </label>
+          <p class="small muted">{hint.text}</p>
+          <label>
+            Type it again
+            <input type="password" autoComplete="new-password" value={confirm} onInput={(e) => setConfirm(e.currentTarget.value)} />
+          </label>
+          {message && <p class={`notice ${message.ok ? "success" : "error"}`}>{message.text}</p>}
+          <div class="actions">
+            <button type="submit" class="primary" disabled={busy || !current || !hint.ok || next !== confirm}>Change passphrase</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card stack">
+        <h2>Recovery key</h2>
+        {recoveryKey ? (
+          <RecoveryKeyPanel account={account} recoveryKey={recoveryKey} doneLabel="Done" onDone={() => setRecoveryKey(null)} />
+        ) : (
+          <>
+            <p>Lost your recovery sheet? Create a new key. The old one stops working.</p>
+            <div class="actions">
+              <button type="button" onClick={() => void newRecovery()}>Create a new recovery key</button>
+            </div>
+          </>
+        )}
+      </section>
+
+      <section class="card stack">
+        <h2>This device</h2>
+        <label>
+          Lock automatically after
+          <select
+            value={lockMinutes}
+            onChange={(e) => {
+              const value = Number(e.currentTarget.value);
+              localStorage.setItem(AUTO_LOCK_KEY, String(value));
+              setLockMinutes(value);
+            }}
+          >
+            {LOCK_CHOICES.map((m) => (
+              <option key={m} value={m}>{m === 0 ? "Never" : m < 60 ? `${m} minutes of inactivity` : `${m / 60} hour${m > 60 ? "s" : ""} of inactivity`}</option>
+            ))}
+          </select>
+        </label>
+        <p class="small muted">Takes effect the next time you unlock.</p>
+        {remembered ? (
+          <p>
+            This device stays unlocked until {new Date(remembered).toLocaleString()}.{" "}
+            <button type="button" class="link-button" onClick={() => void forgetDevice(state.store).then(() => setRemembered(null))}>Stop keeping it unlocked</button>
+          </p>
+        ) : (
+          <p class="muted">This device asks for your passphrase each time. You can choose to keep it unlocked on the unlock screen.</p>
+        )}
+        <div class="danger-zone stack">
+          <p>Remove this browser's copy of your bookmarks, for example before giving the computer away.</p>
+          <div class="actions">
+            <button type="button" class="danger" onClick={() => void eraseDevice()}>Remove from this device and sign out</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function confirmDialog(text: string): boolean {
+  return window.confirm(text);
+}
