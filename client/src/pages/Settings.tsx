@@ -3,6 +3,7 @@ import { RecoveryKeyPanel } from "../app/RecoveryKeyPanel";
 import { passphraseHint, Responsibility } from "../app/Responsibility";
 import { AUTO_LOCK_KEY, autoLockMinutes, useVaultState } from "../app/VaultContext";
 import { VaultGate } from "../app/VaultGate";
+import { bookmarkletHref } from "../bookmarks/AddPage";
 import { useSession } from "../session";
 import { changePassphrase, replaceRecoveryKey, WrongKeyError } from "../vault/crypto";
 import { LocalStore } from "../vault/store";
@@ -134,6 +135,22 @@ function SecuritySettings() {
             </div>
           </>
         )}
+      </section>
+
+      <section class="card stack">
+        <h2>Save pages from any site</h2>
+        <p>
+          Drag this button to your browser's bookmarks bar. On any page, click it to save that page here. (Show the bar with
+          Ctrl+Shift+B.)
+        </p>
+        <p>
+          <a class="button bookmarklet" href={bookmarkletHref()} onClick={(e) => e.preventDefault()} title="Drag me to the bookmarks bar">
+            ◆ Save to MyBookmarks
+          </a>
+        </p>
+        <p class="small muted">
+          There's also a Chrome and Edge extension in the project's <code>extension</code> folder: a toolbar button that does the same.
+        </p>
       </section>
 
       <section class="card stack">

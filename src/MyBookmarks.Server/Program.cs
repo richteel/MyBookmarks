@@ -6,6 +6,7 @@ using MyBookmarks.Server;
 using MyBookmarks.Server.Admin;
 using MyBookmarks.Server.Auth;
 using MyBookmarks.Server.Data;
+using MyBookmarks.Server.Metadata;
 using MyBookmarks.Server.Sync;
 using Prometheus;
 
@@ -32,6 +33,10 @@ builder.Services.AddScoped<RegistrationSettings>();
 builder.Services.AddScoped<InviteService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<SyncService>();
+builder.Services.AddHttpClient(MetadataFetcher.HttpClientName)
+    .ConfigurePrimaryHttpMessageHandler(MetadataFetcher.CreateHandler)
+    .ConfigureHttpClient(c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton<MetadataFetcher>();
 
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
@@ -85,6 +90,7 @@ app.MapAuthEndpoints();
 app.MapAccountEndpoints();
 app.MapAdminEndpoints();
 app.MapSyncEndpoints();
+app.MapMetadataEndpoints();
 
 if (app.Environment.IsDevelopment() && app.Configuration.GetValue("Auth:DevLogin", false))
 {
