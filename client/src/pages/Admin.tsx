@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { api, type AdminInvite, type AdminUser, type CreatedInvite, type RegistrationMode } from "../api";
 import { useSession } from "../session";
+import { UpdateCard } from "./UpdateCard";
 
 const MODES: { value: RegistrationMode; label: string; help: string }[] = [
   { value: "Closed", label: "Closed", help: "No new accounts, not even with an invite." },
@@ -56,6 +57,8 @@ export function Admin() {
     <div class="stack-lg">
       <h1>Admin</h1>
       {message && <p class={`notice ${message.error ? "error" : "success"}`} role="status">{message.text}</p>}
+
+      <UpdateCard />
 
       <section class="card">
         <h2>Who can create an account</h2>

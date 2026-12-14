@@ -8,6 +8,7 @@ using MyBookmarks.Server.Auth;
 using MyBookmarks.Server.Data;
 using MyBookmarks.Server.Metadata;
 using MyBookmarks.Server.Sharing;
+using MyBookmarks.Server.Updates;
 using MyBookmarks.Server.Sync;
 using Prometheus;
 
@@ -38,6 +39,8 @@ builder.Services.AddHttpClient(MetadataFetcher.HttpClientName)
     .ConfigurePrimaryHttpMessageHandler(MetadataFetcher.CreateHandler)
     .ConfigureHttpClient(c => c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddSingleton<MetadataFetcher>();
+builder.Services.AddHttpClient(UpdateChecker.HttpClientName).ConfigureHttpClient(c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton<UpdateChecker>();
 
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
@@ -93,6 +96,7 @@ app.MapAdminEndpoints();
 app.MapSyncEndpoints();
 app.MapMetadataEndpoints();
 app.MapSharingEndpoints();
+UpdateChecker.Map(app);
 
 if (app.Environment.IsDevelopment() && app.Configuration.GetValue("Auth:DevLogin", false))
 {
