@@ -129,7 +129,9 @@ const SECTIONS: Section[] = [
         </li>
         <li>
           There is also an extension for Chrome and Edge in the project's source, in the <code>extension</code> folder. Ask the
-          person who runs this server if you'd like to use it.
+          person who runs this server if you'd like to use it. It also reads the page's summary, icon and preview picture while
+          you're on it, so sites that turn away automated visitors still get them, and this server never fetches the page. A
+          bookmark you mark sensitive keeps none of them.
         </li>
       </ul>
     ),
