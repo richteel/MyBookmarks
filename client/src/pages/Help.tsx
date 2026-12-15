@@ -178,6 +178,12 @@ const SECTIONS: Section[] = [
           <b>Keep unlocked on this device</b> on the unlock screen for 1, 7 or 30 days.
         </li>
         <li>
+          <b>Windows Hello</b> (or Touch ID, or a phone's screen lock): turn it on in <a href="/settings">Settings</a> → This device.
+          Then the unlock screen asks for your fingerprint, face or PIN instead of your passphrase. It only works on the device where
+          you set it up, and the passphrase is still asked for every 90 days so you don't forget it. It needs a browser and device that
+          support passkeys with the PRF feature; Settings tells you if yours doesn't.
+        </li>
+        <li>
           <a href="/settings">Settings</a> lets you change your passphrase, create a new recovery key, and remove this browser's
           copy of your bookmarks before giving a computer away.
         </li>

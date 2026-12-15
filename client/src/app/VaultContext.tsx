@@ -11,7 +11,8 @@ import { loadKeys, tryDeviceUnlock } from "../vault/unlock";
 export type VaultState =
   | { status: "opening" }
   | { status: "setup"; store: LocalStore }
-  | { status: "locked"; store: LocalStore; keys: StoredKeys }
+  /** afterLock: locked by Lock or auto-lock, so nothing unlocks it again by itself. */
+  | { status: "locked"; store: LocalStore; keys: StoredKeys; afterLock?: boolean }
   | { status: "unlocked"; store: LocalStore; keys: StoredKeys; vault: Vault; unlocked: UnlockedKeys }
   | { status: "unavailable"; message: string };
 
@@ -40,7 +41,7 @@ export function VaultProvider({ me, children }: { me: Me; children: ComponentChi
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  const open = useCallback(async () => {
+  const open = useCallback(async (afterLock = false) => {
     try {
       const store = await LocalStore.open(me.id);
       const keys = await loadKeys(store, httpSyncApi);
@@ -52,11 +53,12 @@ export function VaultProvider({ me, children }: { me: Me; children: ComponentChi
         }
         return;
       }
-      const remembered = await tryDeviceUnlock(store, keys);
+      // After Lock (or auto-lock), "Keep unlocked on this device" must not open it straight back up.
+      const remembered = afterLock ? null : await tryDeviceUnlock(store, keys);
       if (remembered) {
         await start(store, keys, remembered);
       } else {
-        setState({ status: "locked", store, keys });
+        setState({ status: "locked", store, keys, afterLock });
       }
     } catch (error) {
       setState({ status: "unavailable", message: error instanceof Error ? error.message : String(error) });
@@ -92,7 +94,7 @@ export function VaultProvider({ me, children }: { me: Me; children: ComponentChi
     }
     current.vault.close();
     // Closing the vault closed the store too; reopen it locked.
-    void open();
+    void open(true);
   }, [open]);
 
   const refreshKeys = useCallback(async () => {
