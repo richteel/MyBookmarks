@@ -1,5 +1,6 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { changePassphrase, WrongKeyError } from "../vault/crypto";
+import { helloBlocked, helloName, unlockWithHello, wasCancelled } from "../vault/hello";
 import type { LocalStore, StoredKeys } from "../vault/store";
 import { httpSyncApi } from "../vault/syncApi";
 import { bundleOf, rememberDevice, saveBundle, unlockPassphrase, unlockRecovery } from "../vault/unlock";
@@ -8,7 +9,8 @@ import { useVaultState } from "./VaultContext";
 
 const REMEMBER_DAYS = [1, 7, 30];
 
-export function Unlock({ store, keys }: { store: LocalStore; keys: StoredKeys }) {
+/** askHello: ask Windows Hello straight away (when the app opens), not after Lock or auto-lock. */
+export function Unlock({ store, keys, askHello = false }: { store: LocalStore; keys: StoredKeys; askHello?: boolean }) {
   const { opened } = useVaultState();
   const [mode, setMode] = useState<"passphrase" | "recovery">("passphrase");
   const [secret, setSecret] = useState("");
@@ -17,6 +19,34 @@ export function Unlock({ store, keys }: { store: LocalStore; keys: StoredKeys })
   const [days, setDays] = useState(7);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hello, setHello] = useState<{ ready: boolean; blocked: string | null }>({ ready: false, blocked: null });
+
+  const helloUnlock = async (signal?: AbortSignal) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await opened(await unlockWithHello(store, keys, navigator.credentials, signal));
+    } catch (e) {
+      if (!wasCancelled(e)) {
+        setError(e instanceof Error ? e.message : String(e));
+      }
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    const abort = new AbortController();
+    void helloBlocked(store).then((blocked) => {
+      if (blocked === "not set up" || abort.signal.aborted) {
+        return;
+      }
+      setHello({ ready: blocked === null, blocked });
+      if (blocked === null && askHello && document.visibilityState === "visible") {
+        void helloUnlock(abort.signal);
+      }
+    });
+    return () => abort.abort();
+  }, [store]);
 
   const submit = async (event: Event) => {
     event.preventDefault();
@@ -47,6 +77,15 @@ export function Unlock({ store, keys }: { store: LocalStore; keys: StoredKeys })
   return (
     <section class="card narrow stack-lg">
       <h1>{mode === "passphrase" ? "Unlock your bookmarks" : "Unlock with your recovery key"}</h1>
+      {mode === "passphrase" && hello.ready && (
+        <div class="stack">
+          <button type="button" class="primary" disabled={busy} onClick={() => void helloUnlock()}>
+            Unlock with {helloName()}
+          </button>
+          <p class="small muted">Or type your passphrase:</p>
+        </div>
+      )}
+      {mode === "passphrase" && hello.blocked && <p class="notice">{hello.blocked}</p>}
       <form class="stack" onSubmit={submit}>
         {mode === "passphrase" ? (
           <label>
@@ -85,7 +124,7 @@ export function Unlock({ store, keys }: { store: LocalStore; keys: StoredKeys })
         )}
         {error && <p class="notice error">{error}</p>}
         <div class="actions">
-          <button type="submit" class="primary" disabled={busy || secret.length === 0 || !recoveryReady}>
+          <button type="submit" class={hello.ready && mode === "passphrase" ? undefined : "primary"} disabled={busy || secret.length === 0 || !recoveryReady}>
             {busy ? "Unlocking…" : "Unlock"}
           </button>
           <button
