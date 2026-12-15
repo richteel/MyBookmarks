@@ -26,4 +26,16 @@ public sealed class ServerSmokeTests(TestApp factory) : IClassFixture<TestApp>
         Assert.NotNull(info);
         Assert.False(string.IsNullOrWhiteSpace(info.Version));
     }
+
+    [Fact]
+    public async Task ApiResponsesCarryTheServerVersion()
+    {
+        using var client = factory.CreateClient();
+
+        using var api = await client.GetAsync(new Uri("/api/auth/providers", UriKind.Relative));
+        Assert.Equal(AppVersion.Current, Assert.Single(api.Headers.GetValues(SecurityMiddleware.VersionHeader)));
+
+        using var health = await client.GetAsync(new Uri("/healthz", UriKind.Relative));
+        Assert.False(health.Headers.Contains(SecurityMiddleware.VersionHeader));
+    }
 }

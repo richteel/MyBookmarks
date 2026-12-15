@@ -1,5 +1,10 @@
+import { noteServerVersion } from "./serverVersion";
+
 /** The header the server requires on every state-changing API call (protection against cross-site requests). */
 export const REQUEST_HEADER = "X-MyBookmarks-Request";
+
+/** The header in which the server reports its version on every API response. */
+export const VERSION_HEADER = "X-MyBookmarks-Version";
 
 export type RegistrationMode = "Closed" | "InviteOnly" | "Open";
 
@@ -86,6 +91,7 @@ export async function request<T>(method: string, path: string, body?: unknown, f
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: "same-origin",
   });
+  noteServerVersion(response.headers?.get(VERSION_HEADER) ?? null);
 
   if (!response.ok) {
     throw new ApiError(response.status, await errorMessage(response));

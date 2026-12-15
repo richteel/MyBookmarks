@@ -1,7 +1,10 @@
 import { useRegisterSW } from "virtual:pwa-register/preact";
+import { onServerVersionChange } from "../serverVersion";
 
-/** How often an open window asks the server for a newer version. */
-const CHECK_EVERY_MS = 60 * 60 * 1000;
+/** How often an open window looks for a newer version on its own. */
+const CHECK_EVERY_MS = 15 * 60 * 1000;
+/** Focus and visibility checks closer together than this are skipped. */
+const MIN_GAP_MS = 60 * 1000;
 /** How long Reload waits for the new version to take over before reloading the page itself. */
 const RELOAD_FALLBACK_MS = 3000;
 
@@ -19,13 +22,22 @@ export function UpdateNotice() {
       if (!registration) {
         return;
       }
-      // An installed app can stay open for days, so look for updates now and then, not only on load.
-      const check = () => {
+      // An installed app can stay open for days, so look for updates often, not only on load:
+      // when the server reports a new version, when the window comes back into view or gets focus,
+      // and every 15 minutes.
+      let last = Date.now();
+      const check = (force = false) => {
+        if (!force && Date.now() - last < MIN_GAP_MS) {
+          return;
+        }
         if (navigator.onLine && registration.installing == null) {
+          last = Date.now();
           void registration.update().catch(() => undefined);
         }
       };
-      setInterval(check, CHECK_EVERY_MS);
+      setInterval(() => check(true), CHECK_EVERY_MS);
+      onServerVersionChange(() => check(true));
+      window.addEventListener("focus", () => check());
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
           check();
