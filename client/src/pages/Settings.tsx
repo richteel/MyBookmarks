@@ -189,7 +189,8 @@ function SecuritySettings() {
           </a>
         </p>
         <p class="small muted">
-          There's also a Chrome and Edge extension in the project's <code>extension</code> folder: a toolbar button that does the same.
+          There's also a Chrome and Edge extension in the project's <code>extension</code> folder: a toolbar button that does the same,
+          and also saves the page's summary and pictures from your visit.
         </p>
       </section>
 
