@@ -6,6 +6,12 @@ public static class SecurityMiddleware
     public const string RequestHeader = "X-MyBookmarks-Request";
 
     /// <summary>
+    /// The running server version, on every API response. An open page that sees it change knows a new
+    /// version was installed and looks for the new app straight away, without waiting for its own timer.
+    /// </summary>
+    public const string VersionHeader = "X-MyBookmarks-Version";
+
+    /// <summary>
     /// Blocks cross-site request forgery: a POST/PUT/PATCH/DELETE to /api must carry a custom
     /// header. Another site can't add one without a CORS preflight, which this server never allows.
     /// </summary>
@@ -45,6 +51,11 @@ public static class SecurityMiddleware
                 headers["X-Frame-Options"] = "DENY";
                 headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
                 headers["Cross-Origin-Opener-Policy"] = "same-origin";
+                if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+                {
+                    headers[VersionHeader] = AppVersion.Current;
+                }
+
                 return Task.CompletedTask;
             });
 
