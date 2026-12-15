@@ -1,7 +1,8 @@
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { useVault } from "../app/VaultContext";
 import { VaultGate } from "../app/VaultGate";
 import { addPlacement, Library } from "./library";
+import { glimpseFromParams } from "./metadata";
 import { PlacementDialog } from "./PlacementDialog";
 
 const LAST_TAB = "mybookmarks.captureTab";
@@ -24,6 +25,13 @@ function Capture() {
   const params = useMemo(() => new URLSearchParams(location.hash.slice(1)), []);
   const url = params.get("url") ?? "";
   const title = params.get("title") ?? "";
+  // Summary and pictures the extension read from the page. Dropped from the address bar once read.
+  const glimpse = useMemo(() => glimpseFromParams(params), [params]);
+  useEffect(() => {
+    if (glimpse) {
+      history.replaceState(null, "", `${location.pathname}#${new URLSearchParams({ url, title })}`);
+    }
+  }, [glimpse, url, title]);
   const editable = library.tabs.filter((t) => vault.canEdit(t.id));
   const [tabId, setTabId] = useState(() => {
     const last = localStorage.getItem(LAST_TAB);
@@ -52,6 +60,14 @@ function Capture() {
     <section class="card narrow stack">
       <h1>Save a bookmark</h1>
       <p class="clip small muted mono">{url || "No address was passed in."}</p>
+      {glimpse && (
+        <div class="glimpse small">
+          {glimpse.image && <img src={glimpse.image} alt="" class="glimpse-image" />}
+          <p class="muted">
+            {glimpse.description ?? "The page's icon"} <span class="glimpse-note">(read from the page, saved with the bookmark)</span>
+          </p>
+        </div>
+      )}
       <label>
         Tab
         <select
@@ -82,7 +98,14 @@ function Capture() {
             localStorage.setItem(LAST_TAB, tabId);
             await vault.sync();
             setSaved(true);
-            void import("./metadata").then((m) => m.fetchDetailsFor(vault, tabId, id)).catch(() => undefined);
+            // Details read from the page beat asking the server, which never sees the address then.
+            void import("./metadata")
+              .then(async (m) => {
+                if (!(glimpse && (await m.applyGlimpse(vault, tabId, id, glimpse)))) {
+                  await m.fetchDetailsFor(vault, tabId, id);
+                }
+              })
+              .catch(() => undefined);
           }}
         />
       )}

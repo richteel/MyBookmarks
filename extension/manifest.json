@@ -1,11 +1,30 @@
 {
   "manifest_version": 3,
   "name": "Save to MyBookmarks",
-  "version": "1.0.0",
-  "description": "Saves the current page to your MyBookmarks site in two clicks.",
-  "action": { "default_title": "Save to MyBookmarks", "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" } },
-  "icons": { "16": "icons/icon-16.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
-  "background": { "service_worker": "background.js" },
-  "options_ui": { "page": "options.html", "open_in_tab": false },
-  "permissions": ["activeTab", "storage"]
+  "version": "1.1.0",
+  "description": "Saves the current page to your MyBookmarks site in two clicks, with its summary and picture.",
+  "action": {
+    "default_title": "Save to MyBookmarks",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ]
 }
