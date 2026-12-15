@@ -18,7 +18,7 @@ export function VaultGate({ children }: { children: ComponentChildren }) {
     case "setup":
       return <Setup store={state.store} account={account} />;
     case "locked":
-      return <Unlock store={state.store} keys={state.keys} />;
+      return <Unlock store={state.store} keys={state.keys} askHello={!state.afterLock} />;
     case "unlocked":
       return <>{children}</>;
   }
