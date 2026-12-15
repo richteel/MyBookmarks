@@ -1397,3 +1397,25 @@ a.bm-title:hover {
 .faq p {
   margin: 0.5rem 0 0;
 }
+
+/* Save window: what the extension read from the page */
+.glimpse {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.glimpse p {
+  margin: 0;
+}
+.glimpse-image {
+  width: 120px;
+  height: auto;
+  max-height: 80px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  flex: none;
+}
+.glimpse-note {
+  white-space: nowrap;
+}
