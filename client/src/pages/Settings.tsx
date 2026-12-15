@@ -8,6 +8,7 @@ import { useSession } from "../session";
 import { changePassphrase, replaceRecoveryKey, WrongKeyError } from "../vault/crypto";
 import { LocalStore } from "../vault/store";
 import { httpSyncApi } from "../vault/syncApi";
+import { forgetHello, helloAvailable, helloEnabled, helloName, setUpHello, wasCancelled } from "../vault/hello";
 import { bundleOf, deviceUnlockExpiry, forgetDevice, saveBundle, unlockPassphrase } from "../vault/unlock";
 
 const LOCK_CHOICES = [5, 15, 30, 60, 240, 0];
@@ -31,10 +32,20 @@ function SecuritySettings() {
   const [recoveryKey, setRecoveryKey] = useState<string | null>(null);
   const [remembered, setRemembered] = useState<number | null>(null);
   const [lockMinutes, setLockMinutes] = useState(autoLockMinutes());
+  const [hello, setHello] = useState<"unknown" | "unavailable" | "off" | "on">("unknown");
+  const [helloMessage, setHelloMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [helloBusy, setHelloBusy] = useState(false);
 
   useEffect(() => {
     if (state.status === "unlocked") {
       void deviceUnlockExpiry(state.store).then(setRemembered);
+      void (async () => {
+        if (await helloEnabled(state.store)) {
+          setHello("on");
+        } else {
+          setHello((await helloAvailable()) ? "off" : "unavailable");
+        }
+      })();
     }
   }, [state]);
 
@@ -88,6 +99,35 @@ function SecuritySettings() {
     await LocalStore.erase(userId);
     await signOut();
     location.href = "/signin";
+  };
+
+  const turnOnHello = async () => {
+    if (session.status !== "signedIn") {
+      return;
+    }
+    const me = session.me;
+    setHelloBusy(true);
+    setHelloMessage(null);
+    try {
+      await setUpHello(state.store, state.unlocked, { id: me.id, name: me.email ?? me.displayName, displayName: me.displayName });
+      setHello("on");
+      setHelloMessage({ ok: true, text: `Done. Next time you open MyBookmarks on this device, unlock with ${helloName()}.` });
+    } catch (e) {
+      if (!wasCancelled(e)) {
+        setHelloMessage({ ok: false, text: e instanceof Error ? e.message : String(e) });
+      }
+    } finally {
+      setHelloBusy(false);
+    }
+  };
+
+  const turnOffHello = async () => {
+    await forgetHello(state.store);
+    setHello("off");
+    setHelloMessage({
+      ok: true,
+      text: `${helloName()} unlock is off on this device. The passkey it used still exists; you can remove "MyBookmarks" from your device's passkeys (on Windows: Settings → Accounts → Passkeys).`,
+    });
   };
 
   const hint = passphraseHint(next);
@@ -171,13 +211,37 @@ function SecuritySettings() {
           </select>
         </label>
         <p class="small muted">Takes effect the next time you unlock.</p>
+        {hello === "on" && (
+          <p>
+            Unlock with {helloName()} is on for this device.{" "}
+            <button type="button" class="link-button" onClick={() => void turnOffHello()}>Turn it off</button>
+          </p>
+        )}
+        {hello === "off" && (
+          <div class="stack">
+            <p>
+              Unlock with {helloName()} instead of typing your passphrase. Only this device can use it, and only after your fingerprint,
+              face or PIN. Your passphrase still works, and it's still asked for every 90 days.
+            </p>
+            <div class="actions">
+              <button type="button" disabled={helloBusy} onClick={() => void turnOnHello()}>
+                {helloBusy ? "Waiting for " + helloName() + "…" : `Set up ${helloName()} unlock`}
+              </button>
+            </div>
+          </div>
+        )}
+        {hello === "unavailable" && <p class="muted">This browser or device can't unlock with Windows Hello, Touch ID or a passkey.</p>}
+        {helloMessage && <p class={helloMessage.ok ? "notice" : "notice error"}>{helloMessage.text}</p>}
         {remembered ? (
           <p>
             This device stays unlocked until {new Date(remembered).toLocaleString()}.{" "}
             <button type="button" class="link-button" onClick={() => void forgetDevice(state.store).then(() => setRemembered(null))}>Stop keeping it unlocked</button>
           </p>
         ) : (
-          <p class="muted">This device asks for your passphrase each time. You can choose to keep it unlocked on the unlock screen.</p>
+          <p class="muted">
+            This device asks for {hello === "on" ? `${helloName()} or your passphrase` : "your passphrase"} each time. You can choose to keep it
+            unlocked on the unlock screen.
+          </p>
         )}
         <div class="danger-zone stack">
           <p>Remove this browser's copy of your bookmarks, for example before giving the computer away.</p>

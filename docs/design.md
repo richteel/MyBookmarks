@@ -165,7 +165,7 @@ IndexedDB holds the same ciphertext the server has. Keys exist only in memory af
 ### 6.4 Unlock options
 
 - **Passphrase** on every visit (most secure).
-- **Windows Hello or a passkey**, where the browser supports the WebAuthn PRF extension.
+- **Windows Hello or a passkey**, where the browser supports the WebAuthn PRF extension. Set up per device in Settings: it creates a passkey for the site, and the secret the authenticator derives from it (after the fingerprint, face or PIN check) wraps the master key in IndexedDB. Nothing goes to the server. It asks by itself when the app opens, not after Lock or auto-lock, and the 90-day passphrase check still applies. Code: `client/src/vault/hello.ts`.
 - **"Keep unlocked on this device for N days"** (default off). This stores a non-extractable device key. It's convenient but weaker: anyone who can use that Windows login can open the app.
 - Auto-lock after a set idle time.
 
