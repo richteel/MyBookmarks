@@ -3,6 +3,7 @@ import { useVault } from "../app/VaultContext";
 import { VaultGate } from "../app/VaultGate";
 import { addPlacement, Library } from "./library";
 import { glimpseFromParams } from "./metadata";
+import { positionBetween } from "../vault/position";
 import { PlacementDialog } from "./PlacementDialog";
 
 const LAST_TAB = "mybookmarks.captureTab";
@@ -33,16 +34,14 @@ function Capture() {
     }
   }, [glimpse, url, title]);
   const editable = library.tabs.filter((t) => vault.canEdit(t.id));
-  const [tabId, setTabId] = useState(() => {
+  // Opens on the tab used last time; "Save in" picks any tab or folder, or makes a new tab.
+  const [startTab] = useState(() => {
     const last = localStorage.getItem(LAST_TAB);
     return editable.find((t) => t.id === last)?.id ?? editable[0]?.id ?? "";
   });
   const [open, setOpen] = useState(true);
   const [saved, setSaved] = useState(false);
 
-  if (editable.length === 0) {
-    return <p class="card">Create a tab first, then try again. <a href="/">Open your bookmarks</a></p>;
-  }
   if (saved) {
     return (
       <section class="card narrow stack">
@@ -68,33 +67,29 @@ function Capture() {
           </p>
         </div>
       )}
-      <label>
-        Tab
-        <select
-          value={tabId}
-          onChange={(e) => {
-            setTabId(e.currentTarget.value);
-            setOpen(true);
-          }}
-        >
-          {editable.map((t) => (
-            <option key={t.id} value={t.id}>{t.data.title}</option>
-          ))}
-        </select>
-      </label>
-      <div class="actions">
-        <button type="button" class="primary" onClick={() => setOpen(true)}>Continue</button>
-      </div>
-      {open && tabId && (
+      {!open && (
+        <div class="actions">
+          <button type="button" class="primary" onClick={() => setOpen(true)}>Continue</button>
+          <button type="button" onClick={() => window.close()}>Close without saving</button>
+        </div>
+      )}
+      {open && (
         <PlacementDialog
-          key={tabId}
           library={library}
-          collectionId={tabId}
-          parentId={tabId}
+          collectionId={startTab}
+          parentId={startTab}
+          tabs={editable}
           initial={{ url, title }}
           onClose={() => setOpen(false)}
-          onSave={async ({ input, parentId }) => {
-            const id = await addPlacement(library, tabId, parentId, input);
+          onSave={async ({ input, parentId, collectionId, newTabName }) => {
+            let tabId = collectionId;
+            let parent = parentId;
+            if (newTabName) {
+              const last = library.tabs.at(-1)?.data.position ?? null;
+              tabId = await vault.createTab({ title: newTabName, position: positionBetween(last, null), sort: "manual" });
+              parent = tabId;
+            }
+            const id = await addPlacement(new Library(vault), tabId, parent, input);
             localStorage.setItem(LAST_TAB, tabId);
             await vault.sync();
             setSaved(true);
