@@ -83,6 +83,18 @@ export function Admin() {
 
       <section class="card">
         <h2>Invites</h2>
+        <div class="small muted invite-help">
+          <p>To invite someone:</p>
+          <ol>
+            <li>Type a note so you remember who it's for, choose how many days it lasts, and click <b>Create invite</b>.</li>
+            <li>Copy the link that appears and send it to them yourself (email, text message, whatever you like). MyBookmarks doesn't send email.</li>
+            <li>They open the link and sign in. Their account is created then, and the link stops working.</li>
+          </ol>
+          <p>
+            The link isn't tied to an email address: whoever opens it first gets the account. So send it only to that person. Each
+            link works once and expires; you can revoke one below before it's used.
+          </p>
+        </div>
         <form class="inline-form" onSubmit={onCreateInvite}>
           <label class="grow">
             Note (who it's for)

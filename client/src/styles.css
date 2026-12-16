@@ -1419,3 +1419,26 @@ a.bm-title:hover {
 .glimpse-note {
   white-space: nowrap;
 }
+
+/* Reordering tabs in Edit mode */
+.edit-mode .tab[draggable="true"] {
+  cursor: grab;
+}
+.tab.dragging {
+  opacity: 0.5;
+}
+.tab.drop-before {
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.tab.drop-after {
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+/* Admin: how invites work */
+.invite-help p,
+.invite-help ol {
+  margin: 0 0 0.5rem;
+}
+.invite-help ol {
+  padding-left: 1.25rem;
+}

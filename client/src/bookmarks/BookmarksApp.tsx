@@ -10,6 +10,7 @@ import {
   endPosition,
   Library,
   moveNode,
+  planTabMove,
   positionAt,
   restoreItems,
   titleOf,
@@ -202,6 +203,64 @@ export function BookmarksApp() {
     },
   };
 
+  // ---- Reordering tabs (Edit mode: drag a tab, or Alt+Up/Down) ----
+
+  const [draggingTab, setDraggingTab] = useState<string | null>(null);
+  const [tabDrop, setTabDrop] = useState<{ id: string; after: boolean } | null>(null);
+
+  const moveTab = (id: string, beforeId: string | null) => {
+    const plan = planTabMove(
+      library.tabs.map((t) => ({ id: t.id, position: t.data.position, editable: vault.canEdit(t.id) })),
+      id,
+      beforeId,
+    );
+    const changed = library.tabs.filter((t) => plan.has(t.id));
+    if (changed.length === 0) {
+      return;
+    }
+    const undo = snapshot(vault, changed);
+    const moved = library.tab(id);
+    void vault
+      .saveMany(changed.map((t) => ({ collectionId: t.id, id: t.id, type: "tab" as const, data: { ...t.data, position: plan.get(t.id)! } })))
+      .then(() => say(`Moved the "${moved?.data.title ?? "tab"}" tab.`, { label: "move", run: undo }))
+      .catch(fail);
+  };
+
+  /** The tab a dragged tab would land before, from where the pointer is over tab t. */
+  const tabDropFor = (event: DragEvent, id: string) => {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return { id, after: event.clientY > box.top + box.height / 2 };
+  };
+
+  const dropTab = () => {
+    const id = draggingTab;
+    const drop = tabDrop;
+    setDraggingTab(null);
+    setTabDrop(null);
+    if (!id || !drop) {
+      return;
+    }
+    const order = library.tabs.map((t) => t.id);
+    const beforeId = drop.after ? (order[order.indexOf(drop.id) + 1] ?? null) : drop.id;
+    if (beforeId !== id && !(drop.after && drop.id === id)) {
+      moveTab(id, beforeId === id ? null : beforeId);
+    }
+  };
+
+  const tabKey = (event: KeyboardEvent, id: string) => {
+    if (!editing || !event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown") || !vault.canEdit(id)) {
+      return;
+    }
+    event.preventDefault();
+    const order = library.tabs.map((t) => t.id);
+    const i = order.indexOf(id);
+    if (event.key === "ArrowUp" && i > 0) {
+      moveTab(id, order[i - 1]!);
+    } else if (event.key === "ArrowDown" && i < order.length - 1) {
+      moveTab(id, order[i + 2] ?? null);
+    }
+  };
+
   // ---- Actions ----
 
   const remove = async (node: Node) => {
@@ -308,15 +367,37 @@ export function BookmarksApp() {
               type="button"
               key={t.id}
               aria-current={t.id === tab?.id && !showTrash ? "page" : undefined}
-              class={`tab${t.id === tab?.id && !showTrash ? " active" : ""}${target?.parentId === t.id && target.targetId === null && dragging?.data.parentId !== t.id ? " drop-inside" : ""}`}
+              class={`tab${t.id === tab?.id && !showTrash ? " active" : ""}${target?.parentId === t.id && target.targetId === null && dragging?.data.parentId !== t.id ? " drop-inside" : ""}${tabDrop?.id === t.id && draggingTab !== t.id ? (tabDrop.after ? " drop-after" : " drop-before") : ""}${draggingTab === t.id ? " dragging" : ""}`}
               onClick={() => pickTab(t.id)}
               onDblClick={() => editing && vault.canEdit(t.id) && setDialog({ kind: "editTab", tab: t })}
+              draggable={editing && vault.canEdit(t.id) && !tabFilter}
+              onDragStart={(e) => {
+                if (!editing) {
+                  return;
+                }
+                setDraggingTab(t.id);
+                e.dataTransfer?.setData("text/plain", t.data.title);
+                if (e.dataTransfer) {
+                  e.dataTransfer.effectAllowed = "move";
+                }
+              }}
+              onDragEnd={() => {
+                setDraggingTab(null);
+                setTabDrop(null);
+              }}
+              onKeyDown={(e) => tabKey(e, t.id)}
               onDragOver={(e) => {
-                if (dragging && t.id !== tab?.id) {
+                if (draggingTab) {
+                  e.preventDefault();
+                  const next = tabDropFor(e, t.id);
+                  if (next.id !== tabDrop?.id || next.after !== tabDrop?.after) {
+                    setTabDrop(next);
+                  }
+                } else if (dragging && t.id !== tab?.id) {
                   drag.over(e, { collectionId: t.id, parentId: t.id, targetId: null, zone: "inside" });
                 }
               }}
-              onDrop={drag.drop}
+              onDrop={(e) => (draggingTab ? (e.preventDefault(), dropTab()) : drag.drop(e))}
               title={vault.collectionRole(t.id) === "Viewer" ? "Shared with you (view only)" : t.data.title}
             >
               <span class="tab-name">
@@ -403,7 +484,7 @@ export function BookmarksApp() {
           </details>
         </div>
 
-        {editing && <p class="edit-hint small muted">Edit mode: drag items by their handle (⠿) or use ⇄ Move to…. Drop onto a folder's name to put it inside, or onto a tab in the list to move it there. Ctrl+Z undoes.</p>}
+        {editing && <p class="edit-hint small muted">Edit mode: drag items by their handle (⠿) or use ⇄ Move to…. Drop onto a folder's name to put it inside, or onto a tab in the list to move it there. Drag tabs in the list to reorder them (or Alt+↑/↓ on a tab). Ctrl+Z undoes.</p>}
 
         {showTrash ? (
           <TrashView library={library} onRestore={(items: Item[]) => void restoreItems(library, items).then(() => say("Restored.")).catch(fail)} />
