@@ -1,7 +1,7 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import type { NoteEditorProps } from "../notes/NoteEditor";
-import { hasHiddenText, type Placement } from "../vault/model";
+import { hasHiddenText, type Placement, type Tab } from "../vault/model";
 import { Dialog } from "./Dialog";
 import { existingPlaces, type Library, type PlacementInput } from "./library";
 
@@ -9,7 +9,13 @@ export interface PlacementDialogResult {
   input: PlacementInput;
   parentId: string;
   urlScope: "all" | "one";
+  /** The tab it goes in (only differs from the dialog's collectionId when `tabs` was given). */
+  collectionId: string;
+  /** Set when "New tab…" was chosen: create this tab and save at its top level. */
+  newTabName?: string;
 }
+
+const NEW_TAB = "new";
 
 let editorModule: Promise<FunctionComponent<NoteEditorProps>> | null = null;
 /** The notes editor is large, so it loads the first time it's needed. */
@@ -36,6 +42,7 @@ export function PlacementDialog({
   onSave,
   onClose,
   onOpenExisting,
+  tabs,
 }: {
   library: Library;
   collectionId: string;
@@ -45,6 +52,8 @@ export function PlacementDialog({
   onSave: (result: PlacementDialogResult) => Promise<void>;
   onClose: () => void;
   onOpenExisting?: (placement: Placement) => void;
+  /** For a new bookmark: let it go in any of these tabs, or a new one ("Save in"). */
+  tabs?: Tab[];
 }) {
   const link = placement ? library.linkOf(placement) : undefined;
   const [url, setUrl] = useState(link?.data.url ?? initial?.url ?? "");
@@ -54,6 +63,8 @@ export function PlacementDialog({
   const [tags, setTags] = useState((placement?.data.tags ?? initial?.tags ?? []).join(", "));
   const [sensitive, setSensitive] = useState(placement?.data.sensitive ?? initial?.sensitive ?? false);
   const [parentId, setParentId] = useState(placement?.data.parentId ?? initialParent);
+  const [tabId, setTabId] = useState(tabs && tabs.length === 0 ? NEW_TAB : collectionId);
+  const [newTabName, setNewTabName] = useState("");
   const [urlScope, setUrlScope] = useState<"all" | "one">("one");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,10 +74,15 @@ export function PlacementDialog({
   const urlChanged = !!link && url.trim() !== link.data.url;
   const sharingLink = placement ? library.otherPlacements(placement).filter((p) => p.collectionId === placement.collectionId) : [];
   const folders = useMemo(() => library.folderTree(collectionId), [library, collectionId]);
+  const places = useMemo(() => tabs?.map((t) => ({ tab: t, folders: library.folderTree(t.id) })) ?? [], [library, tabs]);
 
   const save = async () => {
     if (!url.trim() && !title.trim()) {
       setError("Enter a web address or a title.");
+      return;
+    }
+    if (tabId === NEW_TAB && !newTabName.trim()) {
+      setError("Name the new tab.");
       return;
     }
     if (url.trim() && !/^[a-z][a-z0-9+.-]*:/i.test(url.trim())) {
@@ -83,8 +99,10 @@ export function PlacementDialog({
           tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
           sensitive: sensitive || hidden,
         },
-        parentId,
+        parentId: tabId === NEW_TAB ? "" : parentId,
         urlScope,
+        collectionId: tabId === NEW_TAB ? "" : tabId,
+        newTabName: tabId === NEW_TAB ? newTabName.trim() : undefined,
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -125,6 +143,40 @@ export function PlacementDialog({
           Title
           <input type="text" value={title} onInput={(e) => setTitle(e.currentTarget.value)} placeholder={link?.data.fetchedTitle ?? ""} autoFocus={!!placement} />
         </label>
+        {tabs && (
+          <label>
+            Save in
+            <select
+              value={tabId === NEW_TAB ? NEW_TAB : `${tabId}|${parentId}`}
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                if (value === NEW_TAB) {
+                  setTabId(NEW_TAB);
+                } else {
+                  const [tab, parent] = value.split("|") as [string, string];
+                  setTabId(tab);
+                  setParentId(parent);
+                }
+              }}
+            >
+              {places.map(({ tab, folders: tabFolders }) => (
+                <optgroup key={tab.id} label={tab.data.title}>
+                  <option value={`${tab.id}|${tab.id}`}>{tab.data.title} (top level)</option>
+                  {tabFolders.map(({ folder, depth }) => (
+                    <option key={folder.id} value={`${tab.id}|${folder.id}`}>{"  ".repeat(depth + 1)}{folder.data.title}</option>
+                  ))}
+                </optgroup>
+              ))}
+              <option value={NEW_TAB}>＋ New tab…</option>
+            </select>
+          </label>
+        )}
+        {tabs && tabId === NEW_TAB && (
+          <label>
+            New tab name
+            <input type="text" value={newTabName} onInput={(e) => setNewTabName(e.currentTarget.value)} autoFocus />
+          </label>
+        )}
         <label>
           Short note
           <input type="text" value={shortNote} onInput={(e) => setShortNote(e.currentTarget.value)} placeholder="One line, shown under the title" />
@@ -135,15 +187,17 @@ export function PlacementDialog({
             Tags
             <input type="text" value={tags} onInput={(e) => setTags(e.currentTarget.value)} placeholder="Comma separated" />
           </label>
-          <label>
-            Folder
-            <select value={parentId} onChange={(e) => setParentId(e.currentTarget.value)}>
-              <option value={collectionId}>{library.tab(collectionId)?.data.title ?? "Tab"} (top level)</option>
-              {folders.map(({ folder, depth }) => (
-                <option key={folder.id} value={folder.id}>{"  ".repeat(depth + 1)}{folder.data.title}</option>
-              ))}
-            </select>
-          </label>
+          {!tabs && (
+            <label>
+              Folder
+              <select value={parentId} onChange={(e) => setParentId(e.currentTarget.value)}>
+                <option value={collectionId}>{library.tab(collectionId)?.data.title ?? "Tab"} (top level)</option>
+                {folders.map(({ folder, depth }) => (
+                  <option key={folder.id} value={folder.id}>{"  ".repeat(depth + 1)}{folder.data.title}</option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
         <label class="check">
           <input type="checkbox" checked={sensitive || hidden} disabled={hidden} onChange={(e) => setSensitive(e.currentTarget.checked)} />

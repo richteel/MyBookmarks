@@ -408,3 +408,29 @@ export function positionAt(library: Library, parentId: string, index: number, mo
   }
   return positionBetween(before, after);
 }
+
+/**
+ * New positions for moving a tab before another (or to the end with beforeId null). Usually only the
+ * moved tab changes. If two tabs share a position there's no gap, so the tabs you can edit are renumbered
+ * in their new order (tabs shared with you as view-only keep theirs).
+ */
+export function planTabMove(
+  tabs: { id: string; position: string; editable: boolean }[],
+  movedId: string,
+  beforeId: string | null,
+): Map<string, string> {
+  const moved = tabs.find((t) => t.id === movedId);
+  const rest = tabs.filter((t) => t.id !== movedId);
+  if (!moved || beforeId === movedId) {
+    return new Map();
+  }
+  const index = beforeId === null ? rest.length : Math.max(0, rest.findIndex((t) => t.id === beforeId));
+  const prev = rest[index - 1]?.position ?? null;
+  const next = rest[index]?.position ?? null;
+  if (prev === null || next === null || prev < next) {
+    return new Map([[movedId, positionBetween(prev, next)]]);
+  }
+  const order = [...rest.slice(0, index), moved, ...rest.slice(index)];
+  const positions = positionsAfter(null, order.length);
+  return new Map(order.flatMap((t, i) => (t.editable ? [[t.id, positions[i]!] as const] : [])));
+}
