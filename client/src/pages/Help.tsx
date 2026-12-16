@@ -280,7 +280,8 @@ const FAQS: { q: string; a: ComponentChildren }[] = [
     q: "How do I get an account for someone else?",
     a: (
       <p>
-        Ask the person who runs this server for an invite link. Admins create invites on the <b>Admin</b> page.
+        Ask the person who runs this server for an invite link. Admins create one on the <b>Admin</b> page and send the link
+        themselves (MyBookmarks doesn't send email). The person opens it and signs in; it works once.
       </p>
     ),
   },
