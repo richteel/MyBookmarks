@@ -2,11 +2,13 @@
 
 # 1. Build the browser app. Vite writes it to src/MyBookmarks.Server/wwwroot.
 FROM node:26-alpine AS client
+ARG VERSION=0.0.0-dev
 WORKDIR /repo/client
 COPY client/package.json client/package-lock.json ./
 RUN npm ci
 COPY client/ ./
-RUN npm run build
+# The page shows its own version on the Admin page, so it can tell when it's older than the server.
+RUN VITE_APP_VERSION=${VERSION} npm run build
 
 # 2. Publish the server with the browser app included.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server
