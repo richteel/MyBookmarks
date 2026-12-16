@@ -4,6 +4,7 @@ import { SORT_LABELS, type Folder, type Item, type Placement, type SortMode, typ
 import { positionBetween } from "../vault/position";
 import { autoScroll, DragContext, type DragContextValue, type DropTarget } from "./dnd";
 import { Contents, type FolderActions } from "./FolderSection";
+import { Menu } from "./Menu";
 import {
   addFolder,
   addPlacement,
@@ -437,9 +438,7 @@ export function BookmarksApp() {
               </button>
             </>
           )}
-          <details class="menu">
-            <summary class="button" aria-label="More actions">⋯</summary>
-            <div class="menu-list" onClick={(e) => ((e.currentTarget.parentElement as HTMLDetailsElement).open = false)}>
+          <Menu label="More actions">
               {canEditTab && tab && <button type="button" onClick={() => setDialog({ kind: "newFolder", parentId: tab.id, collectionId: tab.id })}>New folder</button>}
               {canEditTab && tab && <button type="button" onClick={() => setDialog({ kind: "editTab", tab })}>Rename or sort this tab</button>}
               <a class="button" href="/import">Import</a>
@@ -463,7 +462,7 @@ export function BookmarksApp() {
                   {vault.collectionRole(tab.id) === "Owner" ? "Share this tab…" : "Shared with you…"}
                 </button>
               )}
-              <button type="button" onClick={() => window.print()}>Print this tab</button>
+              <button type="button" onClick={() => setTimeout(() => window.print(), 50)}>Print this tab</button>
               <button type="button" onClick={() => setShowTrash(!showTrash)}>{showTrash ? "Close trash" : `Trash (${library.trash.length})`}</button>
               {canEditTab && tab && vault.collectionRole(tab.id) === "Owner" && (
                 <button
@@ -480,8 +479,7 @@ export function BookmarksApp() {
                   Delete this tab
                 </button>
               )}
-            </div>
-          </details>
+          </Menu>
         </div>
 
         {editing && <p class="edit-hint small muted">Edit mode: drag items by their handle (⠿) or use ⇄ Move to…. Drop onto a folder's name to put it inside, or onto a tab in the list to move it there. Drag tabs in the list to reorder them (or Alt+↑/↓ on a tab). Ctrl+Z undoes.</p>}
