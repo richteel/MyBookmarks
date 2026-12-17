@@ -13,6 +13,6 @@ screenshot fallback, because a screenshot could capture private things on the sc
 
 1. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
 2. Click **Load unpacked** and choose this `extension` folder.
-3. Pin the extension to the toolbar. After an update of this folder, click the extension's reload button on that page. Its options page sets the site address (default `https://bookmarks.richteel.name`).
+3. Pin the extension to the toolbar. After an update of this folder, click the extension's reload button on that page. The first click opens its options page to ask for your site's address (for example `https://bookmarks.yourdomain.com`); change it there later.
 
 Firefox support is planned. The bookmarklet in **Settings** works in every browser.

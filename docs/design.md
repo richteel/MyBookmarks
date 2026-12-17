@@ -10,7 +10,7 @@ _Drafted 2026-12-13. Status: approved design. Decisions marked **Decided** come 
 - Several accounts per person (personal, family members, District 53, District 65), one per Chrome profile.
 - Easier to organize than the old app: reliable drag and drop, sort modes, duplicate handling, rich notes.
 - Find bookmarks by describing them ("that site with the free circuit simulator").
-- Self-hosted on the 10-inch rack at `https://bookmarks.richteel.name`, public on GitHub, with room to become a hosted service later.
+- Self-hosted on the 10-inch rack at `https://bookmarks.yourdomain.com`, public on GitHub, with room to become a hosted service later.
 
 ## 2. Decisions
 
@@ -21,7 +21,7 @@ _Drafted 2026-12-13. Status: approved design. Decisions marked **Decided** come 
 | D3 | Database | **Decided.** SQLite on a `local-path` volume, backed up nightly to n2unit03. |
 | D4 | Deployment | **Decided.** Ansible role in the Server-Network repo, the same pattern as Jellyfin. |
 | D5 | Repo | **Decided.** Public on GitHub. |
-| D6 | Address | **Decided.** `bookmarks.richteel.name`. |
+| D6 | Address | **Decided.** `bookmarks.yourdomain.com`. |
 | D7 | Notes | **Decided.** Editor with **Visual** and **Markdown** tabs, like WordPress. Stored as Markdown. Existing HTML notes are converted. |
 | D8 | Last visited | **Decided.** Counts clicks made in the app. |
 | D9 | Sorting | **Decided.** A saved sort per folder, plus a per-view override (section 7.3). |
@@ -280,7 +280,7 @@ Where it appears:
   - Running it again with the same files adds nothing.
 - Also imports browser bookmark HTML files (Chrome, Edge, Firefox).
 - **Bookmarklet:** a link you drag to the bookmarks bar.
-- **Browser extension** (Chrome/Edge, then Firefox): a toolbar button. Both open `https://bookmarks.richteel.name/add#url=…&title=…` in a small window. The `#` part never reaches the server or its logs. Then you pick a folder and add a note in the already-unlocked app.
+- **Browser extension** (Chrome/Edge, then Firefox): a toolbar button. Both open `https://bookmarks.yourdomain.com/add#url=…&title=…` in a small window. The `#` part never reaches the server or its logs. Then you pick a folder and add a note in the already-unlocked app.
 
 ## 11. Sync
 
@@ -297,7 +297,7 @@ From `D:\Network\Network_Projects_10inch_rack\Documentation\10-inch-rack-overvie
 - **Ansible role** `bookmarks` in `richteel/Server-Network`, following `roles/jellyfin`:
   - namespace, Deployment (1 replica), Service
   - Ingress on the public entrypoints (`web-pub` / `websecure-pub`), alongside Jellyfin
-  - cert-manager certificate, Dyn DNS record for `bookmarks.richteel.name`
+  - cert-manager certificate, Dyn DNS record for `bookmarks.yourdomain.com`
 - **Storage:** a `local-path` volume for SQLite. Node affinity keeps it **off k3s02**, whose 5400 rpm disk stalls.
 - **Backups:** a nightly CronJob copies the database with SQLite's online `.backup` command to `n2unit03:/proxmox-nas/bookmarks-backup`, with a stale-backup alert like the Authentik one. The backups contain only ciphertext.
 - **Monitoring:** a ServiceMonitor for `/metrics`, and a blackbox probe of the public URL.

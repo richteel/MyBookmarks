@@ -12,11 +12,11 @@ Each provider sends the browser back to a fixed path on your server after sign-i
 
 | Provider | Production redirect URI | Local development redirect URI |
 |---|---|---|
-| Google | `https://bookmarks.richteel.name/signin-google` | `http://localhost:5173/signin-google` |
-| GitHub | `https://bookmarks.richteel.name/signin-github` | `http://localhost:5173/signin-github` |
-| Microsoft | `https://bookmarks.richteel.name/signin-microsoft` | `http://localhost:5173/signin-microsoft` |
-| Facebook | `https://bookmarks.richteel.name/signin-facebook` | `http://localhost:5173/signin-facebook` |
-| OpenID Connect (e.g. Authentik) | `https://bookmarks.richteel.name/signin-oidc-<name>` | `http://localhost:5173/signin-oidc-<name>` |
+| Google | `https://bookmarks.yourdomain.com/signin-google` | `http://localhost:5173/signin-google` |
+| GitHub | `https://bookmarks.yourdomain.com/signin-github` | `http://localhost:5173/signin-github` |
+| Microsoft | `https://bookmarks.yourdomain.com/signin-microsoft` | `http://localhost:5173/signin-microsoft` |
+| Facebook | `https://bookmarks.yourdomain.com/signin-facebook` | `http://localhost:5173/signin-facebook` |
+| OpenID Connect (e.g. Authentik) | `https://bookmarks.yourdomain.com/signin-oidc-<name>` | `http://localhost:5173/signin-oidc-<name>` |
 
 `5173` is the Vite development server, which forwards these paths to the .NET server. If you run only the .NET server, use `http://localhost:5120` instead.
 
@@ -26,10 +26,10 @@ Several providers ask for these. The app has both pages, reachable without signi
 
 | | URL |
 |---|---|
-| Privacy policy | `https://bookmarks.richteel.name/privacy` |
-| Terms of service | `https://bookmarks.richteel.name/terms` |
-| Data deletion instructions (Facebook) | `https://bookmarks.richteel.name/privacy` (the "Your choices" section) |
-| App home page | `https://bookmarks.richteel.name/` |
+| Privacy policy | `https://bookmarks.yourdomain.com/privacy` |
+| Terms of service | `https://bookmarks.yourdomain.com/terms` |
+| Data deletion instructions (Facebook) | `https://bookmarks.yourdomain.com/privacy` (the "Your choices" section) |
+| App home page | `https://bookmarks.yourdomain.com/` |
 
 They go live with the first deployment (Phase 4). You can enter them in the provider consoles now. Review the wording (`client/src/pages/Legal.tsx`) before opening the service to the public.
 
@@ -54,7 +54,7 @@ They go live with the first deployment (Phase 4). You can enter them in the prov
 GitHub allows one callback URL per app, so create **two** apps: one for production and one for development.
 
 1. GitHub → your profile picture → **Settings → Developer settings → OAuth Apps → New OAuth App**.
-2. Application name: "MyBookmarks". Homepage URL: `https://bookmarks.richteel.name`.
+2. Application name: "MyBookmarks". Homepage URL: `https://bookmarks.yourdomain.com`.
 3. Authorization callback URL: the production GitHub URI from the table.
 4. Register, then **Generate a new client secret**. Copy the Client ID and secret.
 5. Repeat with name "MyBookmarks (dev)", homepage `http://localhost:5173`, callback `http://localhost:5173/signin-github`.
@@ -85,7 +85,7 @@ Your rack's Authentik is reachable only inside the rack network and over OpenVPN
 
 1. In Authentik: **Applications → Providers → Create → OAuth2/OpenID Provider**.
    - Client type: Confidential.
-   - Redirect URI: `https://bookmarks.richteel.name/signin-oidc-authentik`.
+   - Redirect URI: `https://bookmarks.yourdomain.com/signin-oidc-authentik`.
    - Scopes: `openid`, `email`, `profile`.
 2. Create an **Application** that uses this provider.
 3. Note the Client ID, Client secret and the **OpenID Configuration Issuer** URL (the authority).
@@ -123,7 +123,7 @@ dotnet user-secrets set "Auth:Oidc:0:DisplayName" "Authentik"
 ```
 
 ```powershell
-dotnet user-secrets set "Auth:Oidc:0:Authority" "https://auth.richteel.name/application/o/mybookmarks/"
+dotnet user-secrets set "Auth:Oidc:0:Authority" "https://auth.yourdomain.com/application/o/mybookmarks/"
 ```
 
 Then set `Auth:Oidc:0:ClientId` and `Auth:Oidc:0:ClientSecret` the same way.
