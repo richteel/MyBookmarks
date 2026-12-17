@@ -5,13 +5,16 @@
 
 const UPDATED = "December 13, 2026";
 
+/** The address this copy is served from, so the pages name the right site wherever it runs. */
+const site = () => window.location.host;
+
 export function Privacy() {
   return (
     <article class="card legal stack">
       <h1>Privacy policy</h1>
       <p class="muted small">Last updated {UPDATED}</p>
       <p>
-        MyBookmarks is a private bookmarks service run by Richard Teel at bookmarks.yourdomain.com. This page explains what it
+        MyBookmarks is a private bookmarks service run by Richard Teel at {site()}. This page explains what it
         stores and why.
       </p>
       <h2>What we store</h2>
@@ -65,7 +68,7 @@ export function Terms() {
     <article class="card legal stack">
       <h1>Terms of service</h1>
       <p class="muted small">Last updated {UPDATED}</p>
-      <p>By using MyBookmarks at bookmarks.yourdomain.com you agree to these terms.</p>
+      <p>By using MyBookmarks at {site()} you agree to these terms.</p>
       <h2>The service</h2>
       <p>
         MyBookmarks is provided free of charge, as is, for personal use by invited people. It may change or stop at any time.
