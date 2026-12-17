@@ -1,7 +1,6 @@
 // Opens the site's /add page for the current tab. The address goes after #, so it never reaches the server's logs.
 // Since 1.1 it also reads the page's summary, icon and preview picture while you're on it, so sites that
 // turn away automated visitors still get them, and the server doesn't need to fetch the page at all.
-const DEFAULT_SITE = "https://bookmarks.yourdomain.com";
 
 /**
  * Runs inside the page (Chrome's isolated world for extensions), only for the tab whose button was clicked.
@@ -86,7 +85,12 @@ async function captureParams(tab) {
 }
 
 async function saveTab(tab) {
-  const { site } = await chrome.storage.sync.get({ site: DEFAULT_SITE });
+  const { site } = await chrome.storage.sync.get("site");
+  if (!site) {
+    // No site set yet: the options page asks for it once.
+    await chrome.runtime.openOptionsPage();
+    return;
+  }
   const params = await captureParams(tab);
   await chrome.windows.create({ url: `${site.replace(/\/+$/, "")}/add#${params}`, type: "popup", width: 760, height: 820 });
 }
