@@ -14,7 +14,8 @@
   --notice-bg: light-dark(#fff8e1, #33290f);
   --radius: 10px;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.04);
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-feature-settings: "cv11", "ss01";
   font-size: 16px;
   line-height: 1.5;
   background: var(--bg);
@@ -255,11 +256,23 @@ button,
   font: inherit;
   font-weight: 500;
   color: var(--ink);
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
   cursor: pointer;
   text-decoration: none;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+
+button:hover:not(:disabled):not(.primary):not(.danger):not(.ghost):not(.link-button):not(.tab),
+.button:hover:not(.primary) {
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--ink) 18%, var(--line));
+}
+
+button.primary:hover:not(:disabled),
+.button.primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
 }
 
 button:disabled {
@@ -592,9 +605,29 @@ label.check input {
 
 .tab.active {
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   font-weight: 600;
+}
+
+.tab-heading {
+  margin: 0 0.65rem 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Wide screens: the tab list sits on the page itself instead of in a box. */
+@media (min-width: 761px) {
+  .tab-sidebar {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .tab-sidebar-body {
+    padding: 0.35rem 0 0;
+  }
 }
 
 .tab.active .tab-count {
@@ -788,8 +821,8 @@ button[aria-pressed="true"] {
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem;
 }
 
 .bm-card {
@@ -797,13 +830,13 @@ button[aria-pressed="true"] {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 0.65rem 0.75rem;
-  box-shadow: var(--shadow);
+  padding: 0.55rem 0.7rem;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .bm-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-color: color-mix(in srgb, var(--ink) 22%, var(--line));
+  box-shadow: var(--shadow);
 }
 
 .bm-card.highlighted {
@@ -842,19 +875,25 @@ button[aria-pressed="true"] {
 .favicon,
 .monogram {
   flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  border-radius: 5px;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 6px;
+}
+
+.favicon {
+  padding: 2px;
 }
 
 .monogram {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .bm-text {
@@ -863,11 +902,24 @@ button[aria-pressed="true"] {
 }
 
 .bm-title {
-  display: block;
-  font-weight: 600;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-weight: 550;
+  line-height: 1.35;
   color: var(--ink);
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.bm-host {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 a.bm-title:hover {
@@ -880,7 +932,7 @@ a.bm-title:hover {
 }
 
 .bm-short {
-  margin: 0.15rem 0 0;
+  margin: 0.25rem 0 0;
   color: var(--muted);
   font-size: 0.88rem;
   overflow-wrap: anywhere;
@@ -917,14 +969,18 @@ a.bm-title:hover {
 }
 
 .more {
-  font-size: 0.8rem;
-  color: var(--accent);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.more:hover {
+  color: var(--ink);
 }
 
 .thumb {
   flex: none;
-  width: 72px;
-  height: 48px;
+  width: 60px;
+  height: 40px;
   object-fit: cover;
   border-radius: 6px;
   border: 1px solid var(--line);
@@ -990,8 +1046,12 @@ a.bm-title:hover {
 }
 
 .folder {
-  border-left: 3px solid var(--line);
-  padding-left: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* Folders inside folders step in a little, with no rule down the side. */
+.folder .folder {
+  padding-left: 1.25rem;
 }
 
 .folder-head {
@@ -1004,8 +1064,21 @@ a.bm-title:hover {
 
 .folder-title {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
+}
+
+.folder-title::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 0.8em;
+  margin-right: 0.45rem;
+  vertical-align: -0.05em;
+  border-radius: 2px 3px 3px 3px;
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+  clip-path: polygon(0 0, 40% 0, 50% 18%, 100% 18%, 100% 100%, 0 100%);
 }
 
 .edit-mode .folder-head {
@@ -1441,4 +1514,32 @@ a.bm-title:hover {
 }
 .invite-help ol {
   padding-left: 1.25rem;
+}
+
+@media (max-width: 760px) {
+  .tab-heading {
+    display: none;
+  }
+
+  /* Keeps the sort, Bookmark, Edit and ⋯ controls on one line on a phone. */
+  .toolbar-row > button,
+  .toolbar-row .view-sort select,
+  .toolbar-row .menu > summary {
+    padding: 0.5rem 0.7rem;
+  }
+
+  .toolbar-row .search {
+    flex-basis: 100%;
+  }
+
+  .toolbar-row .view-sort {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .toolbar-row .view-sort select {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
 }
