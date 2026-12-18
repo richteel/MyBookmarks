@@ -345,6 +345,7 @@ export function BookmarksApp() {
             <span class="muted small">Tab</span> <strong>{showTrash ? "Trash" : tab?.data.title}</strong> <span aria-hidden="true">▾</span>
           </button>
           <div class="tab-sidebar-body">
+            <p class="tab-heading">Tabs</p>
             {library.tabs.length > 8 && (
               <input
                 type="search"

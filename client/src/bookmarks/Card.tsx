@@ -18,14 +18,10 @@ function hostOf(url: string): string {
   }
 }
 
-/** The letter-and-colour stand-in used when there's no favicon yet. */
+/** The plain letter shown when there's no favicon yet (Fetch page details gets the real icon). */
 export function Monogram({ text }: { text: string }) {
-  let hash = 0;
-  for (const c of text) {
-    hash = (hash * 31 + c.charCodeAt(0)) | 0;
-  }
   return (
-    <span class="monogram" style={{ background: `hsl(${Math.abs(hash) % 360} 55% 45%)` }} aria-hidden="true">
+    <span class="monogram" aria-hidden="true">
       {(text.match(/[a-z0-9]/i)?.[0] ?? "•").toUpperCase()}
     </span>
   );
@@ -78,12 +74,15 @@ export function Card({ placement, library, editing, actions, highlighted }: { pl
       onDragEnd={drag.end}
     >
       <div class="bm-main">
-        {link?.data.favicon ? <img class="favicon" src={link.data.favicon} alt="" width={20} height={20} /> : <Monogram text={link ? hostOf(link.data.url) : title} />}
+        {link?.data.favicon ? <img class="favicon" src={link.data.favicon} alt="" width={20} height={20} /> : <Monogram text={title} />}
         <div class="bm-text">
           {link ? (
-            <a class="bm-title" href={link.data.url} target="_blank" rel="noopener noreferrer" onClick={open} title={link.data.url}>
-              {title}
-            </a>
+            <>
+              <a class="bm-title" href={link.data.url} target="_blank" rel="noopener noreferrer" onClick={open} title={`${title}\n${link.data.url}`}>
+                {title}
+              </a>
+              <span class="bm-host">{hostOf(link.data.url)}</span>
+            </>
           ) : (
             <span class="bm-title heading">{title}</span>
           )}
@@ -100,8 +99,8 @@ export function Card({ placement, library, editing, actions, highlighted }: { pl
             ))}
             {link?.data.health === "dead" && <span class="pill warn" title="The site said this page doesn't exist (or its web address no longer exists) the last time it was checked.">broken link?</span>}
             {placement.data.note && (
-              <button type="button" class="link-button more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-                {expanded ? "Less" : "More"}
+              <button type="button" class="link-button more" aria-expanded={expanded} title={expanded ? "Hide the note" : "Show the note"} onClick={() => setExpanded(!expanded)}>
+                {expanded ? "▾" : "▸"} Note
               </button>
             )}
           </div>

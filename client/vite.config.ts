@@ -31,7 +31,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,wasm,webmanifest}"],
+        // Only the Latin font files: other alphabets load when a page needs them.
+        globPatterns: ["**/*.{js,css,html,svg,png,wasm,webmanifest}", "**/inter-latin-wght-normal-*.woff2", "**/inter-latin-ext-wght-normal-*.woff2"],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//, /^\/signin-/, /^\/healthz/, /^\/metrics/],
