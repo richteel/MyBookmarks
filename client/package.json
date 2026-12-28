@@ -27,7 +27,7 @@
     "hash-wasm": "^4.13.0",
     "idb": "^8.0.4",
     "marked": "^18.4.1",
-    "minisearch": "^7.2.0",
+    "minisearch": "^7.3.0",
     "preact": "^11.3.0",
     "preact-iso": "^2.12.2",
     "turndown": "^7.2.5",
